@@ -145,7 +145,7 @@ class MainActivity : ComponentActivity() {
 }
 
 private enum class Screen {
-    MAIN, ADD, SCAN, PASTE, ENTER, SHOW, DEVICE, BROWSE, SHARED, FOLDER, DIAGNOSTICS, WHERE, AUTO, ABOUT
+    MAIN, ADD, SCAN, PASTE, ENTER, SHOW, DEVICE, BROWSE, SHARED, FOLDER, DIAGNOSTICS, WHERE, AUTO, ABOUT, LICENCES
 }
 
 @Composable
@@ -185,6 +185,7 @@ private fun NibbleApp(
                 screen = Screen.ADD
             }
             screen == Screen.SHARED && fromDevice -> screen = Screen.DEVICE
+            screen == Screen.LICENCES -> screen = Screen.ABOUT
             else -> leave()
         }
     }
@@ -238,7 +239,8 @@ private fun NibbleApp(
         screen == Screen.DIAGNOSTICS -> DiagnosticsScreen { screen = Screen.WHERE }
         screen == Screen.WHERE -> WhereScreen()
         screen == Screen.AUTO -> AutoScreen()
-        screen == Screen.ABOUT -> AboutScreen()
+        screen == Screen.ABOUT -> AboutScreen { screen = Screen.LICENCES }
+        screen == Screen.LICENCES -> LicencesScreen()
         screen == Screen.FOLDER -> FolderScreen()
         screen == Screen.SHARED -> SharedFoldersScreen()
         screen == Screen.DEVICE && peer != null -> DeviceScreen(

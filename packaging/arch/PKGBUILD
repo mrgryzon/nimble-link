@@ -4,9 +4,11 @@
 # Builds what is committed in this checkout, nothing else: `makepkg -si` here installs or updates.
 pkgname=nibble-link
 _repo=$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel)
-# The number of commits makes every newer checkout a newer package. Not a pkgver() function:
-# makepkg would write its result into this file.
-pkgver=$(sed -n 's/^version = "\(.*\)"/\1/p' "$_repo/Cargo.toml" | head -n 1).r$(git -C "$_repo" rev-list --count HEAD).g$(git -C "$_repo" rev-parse --short=7 HEAD)
+# A release tag on HEAD gives its version. Otherwise the number of commits makes every newer checkout a
+# newer package. Not a pkgver() function: makepkg would write its result into this file.
+pkgver=$(sed -n 's/^version = "\(.*\)"/\1/p' "$_repo/Cargo.toml" | head -n 1)
+git -C "$_repo" tag --points-at HEAD | grep -qx "v$pkgver" ||
+    pkgver=$pkgver.r$(git -C "$_repo" rev-list --count HEAD).g$(git -C "$_repo" rev-parse --short=7 HEAD)
 pkgrel=1
 pkgdesc='Clipboard sync between Android phones and Linux PCs on the local network'
 arch=('x86_64')
@@ -29,20 +31,18 @@ prepare() {
 build() {
     cd "$pkgname"
     export CARGO_TARGET_DIR=target
+    # No folder of the build computer in the programs, in Rust and in the C code of crates.
+    local cargo=${CARGO_HOME:-$HOME/.cargo}
+    export RUSTFLAGS="${RUSTFLAGS:-} --remap-path-prefix=$srcdir=/usr/src --remap-path-prefix=$cargo=/cargo"
+    export CFLAGS="${CFLAGS:-} -ffile-prefix-map=$srcdir=/usr/src -ffile-prefix-map=$cargo=/cargo"
     cargo build --frozen --release -p nibble-daemon -p nibble-gtk
+    cargo run --frozen -p xtask -- notices target/release/THIRD-PARTY.txt
 }
 
 package() {
     cd "$pkgname"
-    local id=io.github.mrgryzon.Nibble
-    install -Dm755 -t "$pkgdir/usr/bin" target/release/nibbled target/release/nibble-gtk
-    install -Dm644 -t "$pkgdir/usr/lib/systemd/user" packaging/systemd/nibbled.service
-    install -Dm644 -t "$pkgdir/usr/share/dbus-1/services" "packaging/dbus/$id.Daemon1.service" \
-        "packaging/dbus/$id.service"
-    install -Dm644 -t "$pkgdir/usr/share/applications" "packaging/desktop/$id.desktop"
-    install -Dm644 -t "$pkgdir/usr/share/icons/hicolor/scalable/apps" "packaging/icons/$id.svg" \
-        "packaging/icons/$id-waiting.svg" "packaging/icons/$id-paused.svg" "packaging/icons/$id-attention.svg"
-    ln -s "$id.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/$id-linked.svg"
-    install -Dm644 -t "$pkgdir/usr/share/icons/hicolor/symbolic/apps" "packaging/icons/$id-symbolic.svg"
-    # The autostart entry is left out: with it, "Start with your session" in the window is hidden.
+    packaging/install.sh target/release "$pkgdir"
+    # Where Arch looks for licences.
+    install -d "$pkgdir/usr/share/licenses/$pkgname"
+    ln -s ../../doc/nibble-link/THIRD-PARTY.txt "$pkgdir/usr/share/licenses/$pkgname/"
 }

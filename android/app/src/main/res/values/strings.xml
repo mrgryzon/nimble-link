@@ -232,6 +232,7 @@
     <string name="about_what">Clipboard sync between your devices on the local network.</string>
     <string name="about_license">Free software under the GNU GPL, version 3 or later.</string>
     <string name="about_source">Source code</string>
+    <string name="licences">Licences of other software</string>
     <string name="about_donate">Donate</string>
     <string name="about_donate_what">Nibble Link is free. If you like it, you can support its development. The links open in your browser.</string>
     <string name="about_sponsors" translatable="false">GitHub Sponsors</string>

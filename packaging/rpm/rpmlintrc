@@ -1,0 +1,3 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# openSUSE takes hicolor-icon-theme for a branding package; it only has the folders icons go into.
+addFilter("branding-requires-unversioned hicolor-icon-theme")

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import java.util.Properties
+import javax.inject.Inject
+import org.gradle.process.ExecOperations
 
 plugins {
     alias(libs.plugins.android.application)
@@ -79,6 +81,55 @@ if (signingPropertiesPath == null) {
                     "NIBBLE_SIGNING_PROPERTIES (android/README.md).",
             )
         }
+    }
+}
+
+/** The licences of the software inside the app, as an asset: `cargo xtask notices` writes them. */
+abstract class NoticesTask @Inject constructor(private val exec: ExecOperations) : DefaultTask() {
+    @get:Input abstract val workspaceDir: Property<String>
+    @get:Input abstract val libraries: Property<ResolvedComponentResult>
+    @get:OutputDirectory abstract val outputDir: DirectoryProperty
+
+    init {
+        // cargo knows when the crates changed.
+        outputs.upToDateWhen { false }
+    }
+
+    @TaskAction
+    fun write() {
+        val seen = mutableSetOf<ResolvedComponentResult>()
+        val open = mutableListOf(libraries.get())
+        while (open.isNotEmpty()) {
+            val next = open.removeAt(open.lastIndex)
+            if (!seen.add(next)) continue
+            next.dependencies.filterIsInstance<ResolvedDependencyResult>()
+                // A constraint only pins a version.
+                .filterNot { it.isConstraint }
+                .forEach { open += it.selected }
+        }
+        val modules = temporaryDir.resolve("modules.txt")
+        modules.writeText(
+            seen.mapNotNull { (it.id as? ModuleComponentIdentifier)?.displayName }
+                .sorted()
+                .joinToString("\n"),
+        )
+        exec.exec {
+            workingDir(workspaceDir.get())
+            commandLine(
+                "cargo", "run", "--locked", "--quiet", "-p", "xtask", "--", "notices",
+                "--android", modules.path, outputDir.file("third-party.txt").get().asFile.path,
+            )
+        }
+    }
+}
+
+androidComponents {
+    onVariants { variant ->
+        val notices = tasks.register<NoticesTask>("${variant.name}Notices") {
+            workspaceDir.set(rootDir.parent)
+            libraries.set(variant.runtimeConfiguration.incoming.resolutionResult.rootComponent)
+        }
+        variant.sources.assets?.addGeneratedSourceDirectory(notices, NoticesTask::outputDir)
     }
 }
 

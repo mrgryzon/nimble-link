@@ -163,6 +163,18 @@ class PagesTest {
         }
     }
 
+    @Test
+    fun theLicencesPageOpensFromAbout() = runBlocking {
+        open()
+        menu(R.string.about)
+        tap(text(R.string.licences))
+        // Its first paragraph, as the build wrote it.
+        val written = context.assets.open("third-party.txt").bufferedReader().use { it.readText() }
+        assertShown(written.split("\n\n")[1])
+        back()
+        assertShown(text(R.string.about_donate_what))
+    }
+
     /** "Add device" itself shows nothing secret and opens nothing; the four pages behind it do. */
     @Test
     fun addDeviceLeadsToProtectedPagesAndBack() = runBlocking {

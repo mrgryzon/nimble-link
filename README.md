@@ -53,14 +53,27 @@ the phone goes to its clipboard by itself.
 
 ## Installing
 
-**Arch Linux:** in a clone of this repository
+**Arch Linux:** build the newest source, without a clone (needs `base-devel` and `git`)
 
 ```sh
-cd packaging/arch && makepkg -si
+mkdir nibble-link-git && cd nibble-link-git
+curl -fLO https://raw.githubusercontent.com/mrgryzon/nimble-link/master/packaging/arch/PKGBUILD-git
+makepkg -si -p PKGBUILD-git
 ```
 
-Then start "Nibble Link" from the menu. More, including the firewall:
-[packaging/README.md](packaging/README.md). There is no `.deb` yet.
+pacman does not update it by itself: to update, run the same again. Then start "Nibble Link" from the menu.
+
+**Ready-made packages:** releases will have these; there is no release yet.
+
+| Distribution | Package | Tried |
+|---|---|---|
+| Arch Linux | Arch package | on desktops in a virtual machine (niri, KDE Plasma, GNOME) |
+| Debian 13; Ubuntu 26.04 and 26.10 | `.deb` | only installs and starts in a clean container |
+| Fedora 44 and 45 | rpm | only installs and starts in a clean container |
+| openSUSE Tumbleweed | rpm | only installs and starts in a clean container |
+
+Ubuntu 24.04, Linux Mint 22 and Debian 12 are not supported: their GTK and libadwaita are too old. All ways
+to install, and the firewall: [packaging/README.md](packaging/README.md).
 
 **Android:** build the APK and sign it with your own key:
 [android/README.md](android/README.md#release-signing).

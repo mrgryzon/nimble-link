@@ -35,6 +35,7 @@ google-services.json
 packaging/arch/src/
 packaging/arch/pkg/
 packaging/arch/nibble-link/
+packaging/arch/nibble-link-git/
 packaging/arch/*.tar.*
 
 # --- Secrets / env ---

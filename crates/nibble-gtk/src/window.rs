@@ -32,6 +32,9 @@ use crate::transfers::{self, Transfers};
 use crate::unavailable::Unavailable;
 use crate::waiting::{Act, WaitingList};
 
+/// The licences of the libraries inside the programs, where `packaging/install.sh` puts them.
+const NOTICES: &str = "/usr/share/doc/nibble-link/THIRD-PARTY.txt";
+
 #[derive(Debug)]
 pub struct Window {
     window: adw::ApplicationWindow,
@@ -238,15 +241,19 @@ impl Window {
         let about = gio::SimpleAction::new("about", None);
         let parent = self.window.downgrade();
         about.connect_activate(move |_, _| {
-            adw::AboutDialog::builder()
+            let dialog = adw::AboutDialog::builder()
                 .application_name("Nibble Link")
                 .application_icon(crate::APP_ID)
                 .version(env!("CARGO_PKG_VERSION"))
                 .comments("Clipboard sync between your devices on the local network.")
                 .website(env!("CARGO_PKG_REPOSITORY"))
                 .license_type(gtk::License::Gpl30)
-                .build()
-                .present(parent.upgrade().as_ref());
+                .build();
+            // The packages install it; a build from source has none.
+            if std::path::Path::new(NOTICES).exists() {
+                dialog.add_link("Licences of other software", &format!("file://{NOTICES}"));
+            }
+            dialog.present(parent.upgrade().as_ref());
         });
         self.window.add_action(&about);
 

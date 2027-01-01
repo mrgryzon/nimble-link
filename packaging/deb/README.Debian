@@ -1,0 +1,16 @@
+Nibble Link on Debian and Ubuntu
+================================
+
+Start "Nibble Link" from the menu and turn on "Start with your session" in its
+Settings. The package does not enable anything by itself.
+
+After an update the old daemon still runs until you log in again, or run
+
+  systemctl --user daemon-reload && systemctl --user restart nibbled
+
+Removing the package keeps your paired devices in ~/.local/share/nibble.
+
+Firewall: nothing is opened. With firewalld the service "nibble" is installed;
+for ufw copy ufw-profile from this folder to /etc/ufw/applications.d/nibble.
+Both only cover discovery; see the port rules at
+https://github.com/mrgryzon/nimble-link/blob/master/packaging/README.md#firewall

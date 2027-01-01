@@ -6,10 +6,12 @@
 //! - `proto [--check]`: generate the prost types of `proto/` into `nibble-proto` (or check them).
 //! - `vectors [--check]`: regenerate `testvectors/*.json` from the crates (or check them).
 //! - `bindings [--check]`: generate the Kotlin bindings of `nibble-ffi` (or check them).
+//! - `notices [--android <modules>] <out>`: write the licences of the software inside our programs.
 #![forbid(unsafe_code)]
 #![allow(clippy::print_stdout, clippy::print_stderr)]
 
 mod bindings;
+mod notices;
 mod proto;
 mod vectors;
 
@@ -26,7 +28,9 @@ commands:
   spdx                check SPDX headers
   proto [--check]     generate crates/nibble-proto/src/gen from proto/ (--check: fail on drift)
   vectors [--check]   regenerate testvectors/*.json (--check: fail on drift)
-  bindings [--check]  generate the Kotlin bindings of nibble-ffi (--check: fail on drift)";
+  bindings [--check]  generate the Kotlin bindings of nibble-ffi (--check: fail on drift)
+  notices [--android <modules>] <out>
+                      write the licences of the software inside the programs (or the Android app)";
 
 const SPDX_TAG: &str = "SPDX-License-Identifier: GPL-3.0-or-later";
 /// The header must appear within this many leading lines (room for a shebang).
@@ -39,6 +43,9 @@ const EXEMPT: &[&str] = &["android/gradlew", "android/gradlew.bat"];
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let rest: Vec<&str> = args.iter().skip(1).map(String::as_str).collect();
+    if args.first().is_some_and(|c| c == "notices") {
+        return exit(notices::run(&rest));
+    }
     let check = match rest.as_slice() {
         [] => false,
         ["--check"] => true,
@@ -57,6 +64,10 @@ fn main() -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
+    exit(result)
+}
+
+fn exit(result: Result<()>) -> ExitCode {
     match result {
         Ok(()) => ExitCode::SUCCESS,
         Err(err) => {

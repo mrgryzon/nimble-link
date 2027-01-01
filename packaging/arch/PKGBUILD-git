@@ -1,0 +1,54 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Maintainer: mrgryzon
+#
+# The newest state of the public repository. This file is all that is needed: put it into an empty
+# folder and run `makepkg -si -p PKGBUILD-git` (packaging/README.md). makepkg writes the version
+# it built into the pkgver line.
+pkgname=nibble-link-git
+pkgver=0.0.0.r0.g0000000
+pkgrel=1
+pkgdesc='Clipboard sync between Android phones and Linux PCs on the local network'
+arch=('x86_64')
+url='https://github.com/mrgryzon/nimble-link'
+license=('GPL-3.0-or-later')
+depends=('dbus' 'gcc-libs' 'glib2' 'glibc' 'gtk4' 'hicolor-icon-theme' 'libadwaita' 'pango')
+makedepends=('cargo' 'git')
+optdepends=('xdg-desktop-portal-gnome: clipboard access on GNOME'
+            'org.freedesktop.secrets: keep the device key in the keyring')
+# LTO flags from makepkg.conf break the C code of aws-lc.
+options=('!lto' '!debug')
+provides=("nibble-link=$pkgver")
+conflicts=('nibble-link')
+source=("$pkgname::git+https://github.com/mrgryzon/nimble-link.git#branch=master")
+sha256sums=('SKIP')
+
+# The number of commits makes every newer state a newer package.
+pkgver() {
+    cd "$pkgname"
+    printf '%s.r%s.g%s' "$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)" \
+        "$(git rev-list --count HEAD)" "$(git rev-parse --short=7 HEAD)"
+}
+
+prepare() {
+    cd "$pkgname"
+    cargo fetch --locked --target "$CARCH-unknown-linux-gnu"
+}
+
+build() {
+    cd "$pkgname"
+    export CARGO_TARGET_DIR=target
+    # No folder of the build computer in the programs, in Rust and in the C code of crates.
+    local cargo=${CARGO_HOME:-$HOME/.cargo}
+    export RUSTFLAGS="${RUSTFLAGS:-} --remap-path-prefix=$srcdir=/usr/src --remap-path-prefix=$cargo=/cargo"
+    export CFLAGS="${CFLAGS:-} -ffile-prefix-map=$srcdir=/usr/src -ffile-prefix-map=$cargo=/cargo"
+    cargo build --frozen --release -p nibble-daemon -p nibble-gtk
+    cargo run --frozen -p xtask -- notices target/release/THIRD-PARTY.txt
+}
+
+package() {
+    cd "$pkgname"
+    packaging/install.sh target/release "$pkgdir"
+    # Where Arch looks for licences.
+    install -d "$pkgdir/usr/share/licenses/$pkgname"
+    ln -s ../../doc/nibble-link/THIRD-PARTY.txt "$pkgdir/usr/share/licenses/$pkgname/"
+}

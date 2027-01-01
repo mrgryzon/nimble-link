@@ -1,0 +1,4 @@
+# Neither program has a manual page: nibbled runs in the background, nibble-gtk is a window.
+nibble-link: no-manual-page
+# The package is not uploaded to Debian, so there is no bug to close.
+nibble-link: initial-upload-closes-no-bugs

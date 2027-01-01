@@ -26,7 +26,7 @@ internal const val KOFI = "https://ko-fi.com/mrgryzon"
 
 /** What this is, and where to donate. The app itself connects to none of these sites. */
 @Composable
-internal fun AboutScreen() {
+internal fun AboutScreen(onLicences: () -> Unit) {
     val context = LocalContext.current
     val version = context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
     Page(R.string.about) {
@@ -42,7 +42,11 @@ internal fun AboutScreen() {
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
-        Group { Link(R.string.about_source) { open(context, SOURCE) } }
+        Group {
+            Link(R.string.about_source) { open(context, SOURCE) }
+            Divide()
+            NavRow(R.drawable.ic_info, stringResource(R.string.licences), onClick = onLicences)
+        }
         Heading(R.string.about_donate)
         Line(R.string.about_donate_what)
         Group {
