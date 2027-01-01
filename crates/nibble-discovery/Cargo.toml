@@ -1,0 +1,39 @@
+[package]
+name = "nibble-discovery"
+description = "DiscoveryBackend trait, mDNS backend, external feed (Android NSD), address cache."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[features]
+default = ["mdns"]
+# The mdns-sd backend (Linux desktop). Android uses ExternalFeed and builds without it.
+mdns = ["dep:mdns-sd", "dep:if-addrs"]
+# The Avahi D-Bus backend (Linux desktop), the fallback when UDP 5353 cannot be shared (ADR 0005).
+avahi = ["dep:zbus", "dep:tokio", "dep:futures-util", "dep:if-addrs"]
+
+[dependencies]
+nibble-crypto = { path = "../nibble-crypto" }
+serde.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+mdns-sd = { workspace = true, optional = true }
+if-addrs = { workspace = true, optional = true }
+zbus = { workspace = true, optional = true }
+tokio = { workspace = true, optional = true, features = ["rt", "sync", "time", "macros"] }
+futures-util = { workspace = true, optional = true }
+
+[dev-dependencies]
+serde_json.workspace = true
+tokio = { workspace = true, features = ["rt", "rt-multi-thread", "sync", "time", "macros"] }
+zbus = { workspace = true, features = ["service"] }
+
+[lints]
+workspace = true
+
+[[example]]
+name = "disc_peer"
+required-features = ["mdns", "avahi"]

@@ -1,0 +1,53 @@
+[package]
+name = "nibble-clipboard"
+description = "ClipboardBackend trait and Linux backends: Wayland data-control (ext, wlr), X11, portal."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[features]
+default = ["wayland", "x11", "portal"]
+# Real probes (not the backends): each pulls in the client library of its backend.
+wayland = [
+    "dep:wayland-client",
+    "dep:wayland-protocols",
+    "dep:wayland-protocols-wlr",
+    "dep:rustix",
+]
+x11 = ["dep:x11rb"]
+portal = ["dep:zbus", "dep:ashpd", "dep:futures-util"]
+# `FakeBackend` for the daemon and testkit.
+fake = []
+
+[dependencies]
+tokio = { workspace = true, features = ["io-util"] }
+thiserror.workspace = true
+wayland-client = { workspace = true, optional = true }
+wayland-protocols = { workspace = true, optional = true }
+wayland-protocols-wlr = { workspace = true, optional = true }
+rustix = { workspace = true, optional = true }
+x11rb = { workspace = true, optional = true }
+zbus = { workspace = true, optional = true, features = ["proxy"] }
+ashpd = { workspace = true, optional = true }
+futures-util = { workspace = true, optional = true }
+
+[dev-dependencies]
+tempfile.workspace = true
+tokio = { workspace = true, features = ["rt", "macros", "time", "sync", "test-util"] }
+
+[[example]]
+name = "probe"
+
+[[example]]
+name = "watch"
+required-features = ["wayland"]
+
+[[example]]
+name = "watch_portal"
+required-features = ["portal"]
+
+[lints]
+workspace = true

@@ -1,0 +1,7 @@
+# Pinned stable toolchain. Keep in sync with .devcontainer/Dockerfile (RUST_VERSION),
+# CI workflow env and [workspace.package] rust-version in Cargo.toml.
+[toolchain]
+channel = "1.100.1"
+components = ["rustfmt", "clippy"]
+targets = ["aarch64-linux-android", "x86_64-linux-android"]
+profile = "minimal"

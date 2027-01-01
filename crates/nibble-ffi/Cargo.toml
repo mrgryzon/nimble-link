@@ -1,0 +1,38 @@
+[package]
+name = "nibble-ffi"
+description = "UniFFI wrapper around nibble-core for the Android app."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+# cdylib: the Android library. lib: Rust tests (with cdylib alone, `cargo test --doc` warns).
+crate-type = ["lib", "cdylib"]
+
+# In this crate so that the generator always has the version of the runtime.
+[[bin]]
+name = "uniffi-bindgen"
+path = "src/bin/uniffi-bindgen.rs"
+required-features = ["bindgen"]
+
+[features]
+bindgen = ["uniffi/cli"]
+
+[dependencies]
+# No mdns/avahi: Android drives discovery from Kotlin.
+nibble-core = { path = "../nibble-core", default-features = false }
+# Types inside core events that nibble-core does not re-export.
+nibble-proto = { path = "../nibble-proto" }
+nibble-sync = { path = "../nibble-sync" }
+thiserror.workspace = true
+uniffi.workspace = true
+zeroize.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,31 @@
+[package]
+name = "nibble-crypto"
+description = "Identity keys, device ID, rustls raw-public-key configs, pin verifier, pairing MACs and codes, discovery tags, pairing URI codec."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+nibble-proto = { path = "../nibble-proto" }
+rustls.workspace = true
+aws-lc-rs.workspace = true
+ed25519-dalek.workspace = true
+curve25519-dalek.workspace = true
+blake3.workspace = true
+zeroize.workspace = true
+data-encoding.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+# TLS 1.2 is not compiled into normal builds (the workspace pin has no `tls12` feature); tests
+# enable it only to prove the server refuses a TLS 1.2 client.
+rustls = { workspace = true, features = ["tls12"] }
+proptest.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

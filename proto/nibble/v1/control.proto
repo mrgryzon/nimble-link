@@ -1,0 +1,104 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// Nibble Link wire protocol, v1: the session ALPN `nibble/1`.
+// Every frame on the control stream is one Envelope.
+// Normative text: docs/protocol/04-messages.md, field number ranges: 08-capabilities-and-extension-registry.md.
+syntax = "proto3";
+
+package nibble.v1;
+
+import "nibble/v1/clip.proto";
+import "nibble/v1/common.proto";
+import "nibble/v1/file.proto";
+
+message Envelope {
+  uint64 msg_id = 1; // per sender and connection: 1, 2, 3, ... (0 = absent)
+
+  oneof body {
+    // 10-19: session
+    Hello hello = 10;
+    CapabilityUpdate cap_update = 11;
+    Ping ping = 12;
+    Pong pong = 13;
+    Error error = 14;
+    // 20-29: clipboard
+    ClipOffer clip_offer = 20;
+    ClipRequest clip_request = 21;
+    ClipAck clip_ack = 22;
+    // 30-39: peer management
+    Unpair unpair = 30;
+    DiscoveryKeyUpdate disc_key = 31;
+    DeviceInfoUpdate device_info = 32;
+    // 40-49: files (45-49 reserved)
+    FileOffer file_offer = 40;
+    FileAnswer file_answer = 41;
+    FileRequest file_request = 42;
+    FileDone file_done = 43;
+    FileCancel file_cancel = 44;
+    // 50-59 input, 60-69 remote control, 70-79 key rotation:
+    // allocated in the registry, not used in v1.0.
+  }
+}
+
+message Hello {
+  uint32 proto_minor = 1;
+  string app_version = 2;  // informational, <= 64 bytes
+  string display_name = 3; // <= 64 bytes UTF-8
+  DeviceKind kind = 4;
+  repeated Capability caps = 5;
+  Limits limits = 6;       // the sender's receive limits; absent or 0 fields = protocol defaults
+}
+
+message Capability {
+  string name = 1;                // registry name, e.g. "clip.text"
+  uint32 version = 2;             // >= 1
+  map<string, string> params = 3; // defined per capability
+}
+
+// Replaces the sender's whole advertised capability set (e.g. after a grant change).
+message CapabilityUpdate {
+  repeated Capability caps = 1;
+}
+
+message Limits {
+  uint64 max_clip_bytes = 1;   // largest representation the sender accepts
+  uint32 max_inline_bytes = 2; // largest inline_data the sender accepts
+  uint32 max_offer_rate = 3;   // sustained ClipOffers per second the sender accepts
+  uint32 max_offer_burst = 4;  // ClipOffer burst size the sender accepts
+}
+
+message Ping {
+  uint64 nonce = 1;
+}
+
+message Pong {
+  uint64 nonce = 1; // echoes Ping.nonce
+}
+
+enum ErrorCode {
+  ERROR_CODE_UNSPECIFIED = 0;
+  ERROR_CODE_UNSUPPORTED = 1;    // unknown or empty Envelope body
+  ERROR_CODE_NOT_NEGOTIATED = 2; // feature message without its capability in the effective set
+  ERROR_CODE_BAD_REQUEST = 3;    // well-formed protobuf, invalid values
+  ERROR_CODE_NOT_AVAILABLE = 4;  // ClipRequest or FileRequest for something the sender no longer holds
+}
+
+// Non-fatal problem report. Fatal problems close the connection instead (docs/protocol/07).
+message Error {
+  ErrorCode code = 1;
+  uint64 ref_msg_id = 2; // msg_id of the Envelope that caused it, 0 if none
+  string detail = 3;     // ASCII, <= 256 bytes, for logs; never contains clipboard data
+}
+
+// The sender has removed the receiver from its peers. Followed by CONNECTION_CLOSE(UNPAIRED).
+message Unpair {}
+
+// The sender's discovery key from epoch `epoch_start` on (docs/protocol/06-discovery.md).
+message DiscoveryKeyUpdate {
+  bytes disc_key = 1;     // exactly 32 bytes
+  uint64 epoch_start = 2; // first 900 s epoch in which the sender advertises with this key
+}
+
+message DeviceInfoUpdate {
+  string display_name = 1; // <= 64 bytes UTF-8
+}

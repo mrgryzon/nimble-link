@@ -1,0 +1,45 @@
+# Android version pins. Keep in sync with .devcontainer/Dockerfile (SDK/NDK ARGs)
+# and the CI workflows.
+[versions]
+agp = "9.5.3"
+compileSdk = "37"
+targetSdk = "37"
+minSdk = "30"
+ndk = "27.3.13750724"
+buildTools = "37.0.0"
+# The Kotlin that AGP's built-in Kotlin uses; move both together.
+kotlin = "2.2.10"
+# The newer BOMs (ui 1.13) need compileSdk 37.1; the SDK pin is 37.0.
+composeBom = "2026.09.00"
+# What the activity library above resolves to; move them together.
+androidxCore = "1.18.0"
+activityCompose = "1.13.1"
+camera = "1.7.0"
+# QR codes, both ways. Pure Java.
+zxing = "3.6.0"
+# 5.17 or newer for 16 KB pages.
+jna = "5.19.1"
+junit = "4.13.2"
+androidxTestRunner = "1.7.0"
+# What the Compose BOM above resolves to; move them together.
+coroutines = "1.9.0"
+
+[libraries]
+androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
+androidx-camera-camera2 = { module = "androidx.camera:camera-camera2", version.ref = "camera" }
+androidx-camera-compose = { module = "androidx.camera:camera-compose", version.ref = "camera" }
+androidx-camera-lifecycle = { module = "androidx.camera:camera-lifecycle", version.ref = "camera" }
+androidx-core = { module = "androidx.core:core", version.ref = "androidxCore" }
+androidx-compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
+androidx-compose-material3 = { module = "androidx.compose.material3:material3" }
+androidx-test-runner = { module = "androidx.test:runner", version.ref = "androidxTestRunner" }
+jna = { module = "net.java.dev.jna:jna", version.ref = "jna" }
+junit = { module = "junit:junit", version.ref = "junit" }
+zxing-core = { module = "com.google.zxing:core", version.ref = "zxing" }
+kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
+kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+android-library = { id = "com.android.library", version.ref = "agp" }
+compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }

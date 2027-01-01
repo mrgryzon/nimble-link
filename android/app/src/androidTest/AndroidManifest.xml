@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- "Another app": they run in the test APK's own process, with its own uid. Java, and
+             only the framework: the test APK has none of the libraries the app brings. -->
+        <activity
+            android:name="io.github.mrgryzon.nibble.helper.CopyActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <activity
+            android:name="io.github.mrgryzon.nibble.helper.PasteActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <activity
+            android:name="io.github.mrgryzon.nibble.helper.ShareActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <provider
+            android:name="io.github.mrgryzon.nibble.helper.ImageProvider"
+            android:authorities="io.github.mrgryzon.nibble.test.images"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+        <provider
+            android:name="io.github.mrgryzon.nibble.helper.ImageProvider$Open"
+            android:authorities="io.github.mrgryzon.nibble.test.open"
+            android:exported="true" />
+        <activity
+            android:name="io.github.mrgryzon.nibble.helper.FieldActivity"
+            android:exported="true"
+            android:windowSoftInputMode="stateVisible|adjustResize" />
+    </application>
+</manifest>

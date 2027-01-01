@@ -1,0 +1,23 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// Nibble Link wire protocol, v1: types shared by the session and pairing ALPNs.
+// Normative text: docs/protocol/04-messages.md.
+syntax = "proto3";
+
+package nibble.v1;
+
+// What kind of device a peer is. Only for display and defaults (icons, UI wording);
+// it never changes protocol behaviour or trust.
+enum DeviceKind {
+  DEVICE_KIND_UNSPECIFIED = 0;
+  DEVICE_KIND_PHONE = 1;
+  DEVICE_KIND_TABLET = 2;
+  DEVICE_KIND_DESKTOP = 3;
+  DEVICE_KIND_LAPTOP = 4;
+}
+
+// Globally unique clipboard item identity (docs/protocol/05-clipboard-sync.md).
+message ClipItemId {
+  bytes origin = 1;   // exactly 16 bytes: the originating device ID
+  uint64 counter = 2; // per-origin, persisted, strictly increasing, >= 1
+}

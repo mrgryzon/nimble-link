@@ -1,0 +1,35 @@
+[package]
+name = "nibble-gtk"
+description = "nibble-gtk: GTK4/libadwaita GUI. Talks to nibbled over D-Bus and does not link nibble-core."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+name = "nibble_gtk"
+path = "src/lib.rs"
+
+[[bin]]
+name = "nibble-gtk"
+path = "src/main.rs"
+
+[dependencies]
+gtk.workspace = true
+adw.workspace = true
+# The pairing code (modules only, no image features).
+qrcode.workspace = true
+
+# The UI test runs a real daemon; the window itself never links it or nibble-core.
+[dev-dependencies]
+nibble-core = { path = "../nibble-core" }
+nibble-daemon = { path = "../nibble-daemon", default-features = false }
+nibble-clipboard = { path = "../nibble-clipboard", default-features = false, features = ["fake"] }
+tokio.workspace = true
+tempfile.workspace = true
+tracing-subscriber.workspace = true
+
+[lints]
+workspace = true

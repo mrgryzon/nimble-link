@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Session D-Bus activation. Install to /usr/share/dbus-1/services/.
+# With SystemdService= the bus asks the systemd user manager to start nibbled.service
+# (so hardening and logging apply); without systemd it runs Exec= directly.
+[D-BUS Service]
+Name=io.github.mrgryzon.Nibble.Daemon1
+Exec=/usr/bin/nibbled
+SystemdService=nibbled.service

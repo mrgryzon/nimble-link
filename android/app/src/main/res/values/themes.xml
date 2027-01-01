@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <!-- The window before Compose draws: follows light/dark, without an action bar.
+         No forced dark: the app has its own dark colours, and a system that darkens it all the
+         same (MIUI) turns the dark words on a light accent into light ones, unreadable. -->
+    <style name="Theme.Nibble" parent="@android:style/Theme.DeviceDefault.DayNight">
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowBackground">@color/nibble_background</item>
+        <item name="android:forceDarkAllowed">false</item>
+    </style>
+    <!-- A window that is only there to have the focus, and the send question's. -->
+    <style name="Theme.Nibble.Invisible" parent="@android:style/Theme.Translucent.NoTitleBar">
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:forceDarkAllowed">false</item>
+    </style>
+</resources>

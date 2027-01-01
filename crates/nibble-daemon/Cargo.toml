@@ -1,0 +1,54 @@
+[package]
+name = "nibble-daemon"
+description = "nibbled: the headless Nibble Link daemon with its D-Bus API."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+name = "nibble_daemon"
+path = "src/lib.rs"
+
+[[bin]]
+name = "nibbled"
+path = "src/main.rs"
+
+[features]
+default = ["tray"]
+# The status-notifier tray (ksni; it pulls in a second zbus, ADR 0011 #3).
+tray = ["dep:ksni"]
+
+[dependencies]
+nibble-core = { path = "../nibble-core" }
+# `fake` backs `--backend fake` (tests, RSS measurements).
+nibble-clipboard = { path = "../nibble-clipboard", features = ["fake"] }
+nibble-platform-linux = { path = "../nibble-platform-linux" }
+nibble-transport = { path = "../nibble-transport" }
+nibble-sync = { path = "../nibble-sync" }
+tokio = { workspace = true, features = ["signal", "process"] }
+zbus = { workspace = true, features = ["proxy", "service"] }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+tracing-journald.workspace = true
+sd-notify.workspace = true
+futures-util.workspace = true
+clap.workspace = true
+blake3.workspace = true
+zeroize.workspace = true
+# `getuid` for the same-user check of D-Bus callers.
+rustix = { workspace = true, features = ["process"] }
+ksni = { workspace = true, optional = true }
+
+[dev-dependencies]
+tempfile.workspace = true
+tokio = { workspace = true, features = ["test-util"] }
+nibble-crypto = { path = "../nibble-crypto" }
+
+[lints]
+workspace = true

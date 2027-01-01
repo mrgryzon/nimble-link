@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# XDG autostart. Install to /etc/xdg/autostart/. It does not start the binary itself:
+# it pings the daemon's bus name, which D-Bus-activates it (through nibbled.service when
+# systemd is present, else via Exec= of the activation file). Activating a running
+# daemon is a no-op, so this cannot double-start next to the enabled systemd unit.
+[Desktop Entry]
+Type=Application
+Name=Nibble Link daemon
+Comment=Start the Nibble Link clipboard sync daemon
+Exec=dbus-send --session --type=method_call --dest=io.github.mrgryzon.Nibble.Daemon1 /io/github/mrgryzon/Nibble/Daemon1 org.freedesktop.DBus.Peer.Ping
+TryExec=nibbled
+Icon=io.github.mrgryzon.Nibble
+Terminal=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

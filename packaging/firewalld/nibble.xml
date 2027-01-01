@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!--
+  Install to /usr/lib/firewalld/services/nibble.xml. Opens only mDNS discovery (UDP 5353).
+  The listening port is random per install (49152-65535) and cannot be named here;
+  see packaging/README.md for opening that single port, UDP and TCP, in a local zone.
+-->
+<service>
+  <short>Nibble Link</short>
+  <description>Nibble Link clipboard sync: mDNS discovery. Open the device's own port separately (UDP and TCP, see the Nibble Link docs).</description>
+  <port protocol="udp" port="5353"/>
+</service>

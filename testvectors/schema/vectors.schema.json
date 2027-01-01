@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/mrgryzon/nimble-link/testvectors/schema/vectors.schema.json",
+  "title": "Nibble Link test vector file",
+  "description": "Format 1. Normative description: docs/protocol/10-test-vectors.md.",
+  "type": "object",
+  "required": ["format", "area", "spec", "vectors"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "format": { "const": 1 },
+    "area": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "spec": { "type": "string", "pattern": "^docs/protocol/[0-9]{2}-[a-z0-9-]+\\.md(#[a-z0-9-]+)?$" },
+    "description": { "type": "string" },
+    "vectors": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/vector" }
+    }
+  },
+  "$defs": {
+    "vector": {
+      "type": "object",
+      "required": ["name", "input"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+        "description": { "type": "string" },
+        "input": { "type": "object" },
+        "output": { "type": "object" },
+        "error": { "type": "string", "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$" }
+      },
+      "oneOf": [
+        { "required": ["output"], "not": { "required": ["error"] } },
+        { "required": ["error"], "not": { "required": ["output"] } }
+      ]
+    }
+  }
+}

@@ -1,0 +1,27 @@
+# Normalize text to LF in the repo and working tree.
+* text=auto eol=lf
+
+# Scripts must stay LF even if someone overrides eol.
+*.sh   text eol=lf
+gradlew text eol=lf
+*.bat  text eol=crlf
+
+# Binary assets
+*.png  binary
+*.jpg  binary
+*.webp binary
+*.ico  binary
+*.jar  binary
+*.so   binary
+*.apk  binary
+*.aab  binary
+*.zip  binary
+*.gz   binary
+*.zst  binary
+
+# Generated / vendored: collapse in GitHub diffs, exclude from language stats
+Cargo.lock                         linguist-generated=true
+gradle/wrapper/gradle-wrapper.jar  linguist-vendored
+**/gradle/wrapper/**               linguist-vendored
+testvectors/**/*.json              linguist-generated=true
+docs/**                            linguist-documentation

@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Fast guards only (seconds); full checks: CONTRIBUTING.md, "Checks".
+# Enable with: git config core.hooksPath .githooks  (post-create.sh does this).
+# Bypass once with: git commit --no-verify
+set -euo pipefail
+
+staged=$(git diff --cached --name-only --diff-filter=ACMR)
+
+# Refuse obvious secrets / signing material.
+if grep -E '\.(jks|keystore|p12|pem|key)$|(^|/)(\.env|local\.properties|keystore\.properties)$' <<<"$staged"; then
+    echo "pre-commit: refusing to commit signing keys / local secrets (listed above)." >&2
+    exit 1
+fi
+
+# Rust formatting.
+if [ -f Cargo.toml ] && grep -qE '\.rs$' <<<"$staged"; then
+    if ! cargo fmt --all -- --check >/dev/null 2>&1; then
+        echo "pre-commit: Rust code is not formatted. Run: cargo fmt --all" >&2
+        exit 1
+    fi
+fi
+
+# SPDX headers (errors go to stderr).
+if [ -f Cargo.toml ] && grep -qE '\.(rs|kt|kts|sh|proto)$|^\.githooks/' <<<"$staged"; then
+    if ! cargo xtask spdx >/dev/null; then
+        echo "pre-commit: add the SPDX header listed above." >&2
+        exit 1
+    fi
+fi
+
+# Shell scripts.
+if command -v shellcheck >/dev/null; then
+    mapfile -t sh_files < <(grep -E '\.sh$|^\.githooks/' <<<"$staged" || true)
+    if [ "${#sh_files[@]}" -gt 0 ]; then
+        shellcheck "${sh_files[@]}"
+    fi
+fi

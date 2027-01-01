@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <ellipse cx="64" cy="118" rx="44" ry="5" fill="#241f31" opacity=".15"/>
+  <rect x="14" y="67" width="47" height="47" rx="14" fill="#8f8f96"/>
+  <rect x="14" y="63" width="47" height="47" rx="14" fill="#b9b9be"/>
+  <path d="M67 45H114V47A14 14 0 0 1 100 61H81A14 14 0 0 1 67 47z" fill="#8f8f96"/>
+  <path d="M81 10H85.06A8 8 0 0 0 99.00 14.29A13 13 0 0 0 113.24 26.94A8 8 0 0 0 114 41.42V43A14 14 0 0 1 100 57H81A14 14 0 0 1 67 43V24A14 14 0 0 1 81 10z" fill="#b9b9be"/>
+  <rect x="14" y="14" width="47" height="47" rx="14" fill="#5f5f66"/>
+  <rect x="67" y="67" width="47" height="47" rx="14" fill="#5f5f66"/>
+  <rect x="14" y="10" width="47" height="47" rx="14" fill="#85858b"/>
+  <rect x="67" y="63" width="47" height="47" rx="14" fill="#85858b"/>
+  <circle cx="37.5" cy="33.5" r="8" fill="#fff"/>
+  <circle cx="90.5" cy="86.5" r="8" fill="#fff"/>
+  <circle cx="112" cy="13" r="4.5" fill="#b9b9be"/>
+</svg>

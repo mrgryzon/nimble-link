@@ -1,0 +1,4 @@
+[bindings.kotlin]
+package_name = "io.github.mrgryzon.nibble.core.ffi"
+# `java.lang.ref.Cleaner` needs API 33; JNA's cleaner works on every device and on the host.
+disable_java_cleaner = true

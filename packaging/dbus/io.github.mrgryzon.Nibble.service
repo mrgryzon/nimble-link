@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Session D-Bus activation of the window. Install to /usr/share/dbus-1/services/.
+# "Open Nibble Link" in the daemon's tray goes this way, so that the window does not run inside
+# the sandbox of nibbled.service.
+[D-BUS Service]
+Name=io.github.mrgryzon.Nibble
+Exec=/usr/bin/nibble-gtk --gapplication-service

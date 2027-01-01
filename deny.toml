@@ -1,0 +1,65 @@
+# cargo-deny configuration. Run: cargo deny check
+
+[graph]
+# Only the platforms we ship: Linux desktop and the two Android ABIs.
+targets = [
+  "x86_64-unknown-linux-gnu",
+  "aarch64-unknown-linux-gnu",
+  "aarch64-linux-android",
+  "x86_64-linux-android",
+]
+all-features = true
+
+[advisories]
+# Unmaintained crates are flagged only when we depend on them directly.
+unmaintained = "workspace"
+yanked = "deny"
+ignore = []
+
+[licenses]
+# GPL-3.0-or-later project: allow only GPL-3-compatible licenses. Anything else
+# fails CI until it is reviewed and added here (with a reason) or as an exception.
+# `OpenSSL` is deliberately absent (advertising clause).
+allow = [
+  "MIT",
+  "MIT-0",
+  "Apache-2.0",
+  "Apache-2.0 WITH LLVM-exception",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "ISC",
+  "Zlib",
+  "Unicode-3.0",
+  "MPL-2.0",
+  "LGPL-2.1-or-later", # gtk4-rs, libadwaita, glib bindings
+  "LGPL-3.0-or-later",
+  "GPL-3.0-or-later",
+  "CC0-1.0",
+  "Unlicense", # ksni (tray); public-domain dedication, GPL-compatible per the FSF (ADR 0011)
+]
+confidence-threshold = 0.9
+# The allow list is policy, not an inventory: unused entries are fine.
+unused-allowed-license = "allow"
+# libfuzzer-sys (fuzz/ only, never shipped) bundles LLVM's libFuzzer: (MIT OR Apache-2.0) AND NCSA.
+# NCSA is OSI-approved, FSF-free and GPL-3-compatible.
+exceptions = [{ allow = ["NCSA"], crate = "libfuzzer-sys" }]
+
+[licenses.private]
+# Our own crates are publish = false; their license is the workspace one.
+ignore = true
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+# Workspace path dependencies have no version; allowed because publish = false.
+allow-wildcard-paths = true
+highlight = "all"
+deny = []
+skip = []
+skip-tree = []
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []

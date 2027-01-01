@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+[Desktop Entry]
+Type=Application
+Name=Nibble Link
+GenericName=Clipboard Sync
+Comment=Sync the clipboard between your devices on the local network
+Exec=nibble-gtk
+Icon=io.github.mrgryzon.Nibble
+Terminal=false
+Categories=GTK;Network;
+Keywords=clipboard;copy;paste;sync;phone;android;
+StartupNotify=true

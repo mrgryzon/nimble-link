@@ -1,0 +1,97 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// Nibble Link wire protocol, v1: sending files (capability "file.push")
+// and looking through shared folders (capability "file.browse").
+// Normative text: docs/protocol/11-files.md.
+syntax = "proto3";
+
+package nibble.v1;
+
+message FileEntry {
+  string name = 1; // a file name, never a path: 1-255 bytes, rules in docs/protocol/11
+  uint64 size = 2; // bytes, 0 allowed
+}
+
+// The sender offers files. Repeated unchanged at the start of every session until it is over.
+message FileOffer {
+  bytes offer_id = 1;           // 16 random bytes; names the offer together with the device that sent it
+  repeated FileEntry files = 2; // 1-128 entries
+}
+
+enum FileAnswerStatus {
+  FILE_ANSWER_STATUS_UNSPECIFIED = 0;  // invalid on the wire
+  FILE_ANSWER_STATUS_ACCEPTED = 1;     // FileRequests follow
+  FILE_ANSWER_STATUS_WAITING = 2;      // not decided yet: the user is asked. Another answer follows
+  FILE_ANSWER_STATUS_DECLINED = 3;     // the user said no, or cancelled
+  FILE_ANSWER_STATUS_NO_ANSWER = 4;    // nobody answered the question in time
+  FILE_ANSWER_STATUS_BUSY = 5;         // too many offers from this sender are open
+  FILE_ANSWER_STATUS_INVALID = 6;      // a bad name, too many files, or a repeated ID with another list
+  FILE_ANSWER_STATUS_RATE_LIMITED = 7; // above the receiver's offer rate
+}
+
+message FileAnswer {
+  bytes offer_id = 1;
+  FileAnswerStatus status = 2;
+}
+
+// The receiver asks for one file, from `offset` on. Answered with a FILE stream or Error{NOT_AVAILABLE}.
+message FileRequest {
+  bytes offer_id = 1;
+  uint32 index = 2;       // position in FileOffer.files
+  uint64 offset = 3;      // 0 to size, both included
+  uint64 transfer_id = 4; // chosen by the requester, nonzero, strictly increasing per connection
+}
+
+enum FileDoneStatus {
+  FILE_DONE_STATUS_UNSPECIFIED = 0; // invalid on the wire
+  FILE_DONE_STATUS_SAVED = 1;       // complete, hash verified, stored
+  FILE_DONE_STATUS_UNAVAILABLE = 2; // the sender could not deliver it
+  FILE_DONE_STATUS_CORRUPT = 3;     // wrong hash or size, also on the second try
+  FILE_DONE_STATUS_NO_SPACE = 4;    // the receiver's disk is too full
+  FILE_DONE_STATUS_STORAGE = 5;     // the receiver could not write it
+}
+
+// The receiver is done with one file. The offer is over once every file is done.
+message FileDone {
+  bytes offer_id = 1;
+  uint32 index = 2;
+  FileDoneStatus status = 3;
+}
+
+// Either side ends the whole offer.
+message FileCancel {
+  bytes offer_id = 1;
+  bool own = 2; // true: an offer made by the sender of this message, false: one made to it
+}
+
+// The one message of the side that looks on an FS_RPC stream, after the StreamHeader; then FIN.
+message FsRequest {
+  uint32 folder = 1;        // FsEntry.folder of a shared folder; 0: list the shared folders
+  repeated string path = 2; // names below that folder, outermost first; empty: the folder itself
+  bool read = 3;            // false: list the folder at that place, true: send the file there
+  uint64 offset = 4;        // read: the first byte wanted, 0 to the size, both included
+}
+
+enum FsEntryKind {
+  FS_ENTRY_KIND_UNSPECIFIED = 0; // invalid on the wire
+  FS_ENTRY_KIND_FILE = 1;
+  FS_ENTRY_KIND_FOLDER = 2;
+}
+
+message FsEntry {
+  string name = 1; // a file name that does not start with a dot, rules in docs/protocol/11
+  FsEntryKind kind = 2;
+  uint64 size = 3;       // file: bytes when it was looked at
+  int64 modified_ms = 4; // time of the last change, milliseconds since 1970 UTC; 0: not known
+  uint32 folder = 5;     // only in the list of shared folders: its ID, nonzero
+}
+
+// The answer. A list: one or more of these, the last one with `end`. A file: one with `size`, then
+// the raw bytes from `offset` on and the hash of the whole file. Every refusal is a reset stream.
+message FsReply {
+  repeated FsEntry entries = 1;
+  bool end = 2;        // list: nothing follows
+  bool more = 3;       // list, with `end`: the folder has entries that are not in the answer
+  uint32 left_out = 4; // list, with `end`: files and folders left out because of their names
+  uint64 size = 5;     // file: size of the whole file
+}

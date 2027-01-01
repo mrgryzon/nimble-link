@@ -1,0 +1,367 @@
+<!DOCTYPE node PUBLIC "-//freedesktop//DTD D-BUS Object Introspection 1.0//EN"
+ "http://www.freedesktop.org/standards/dbus/1.0/introspect.dtd">
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!--
+  io.github.mrgryzon.Nibble.Daemon1: the API of nibbled on the session bus, object
+  /io/github/mrgryzon/Nibble/Daemon1. Reference: docs/desktop/dbus-api.md.
+  Checked against the live introspection by crates/nibble-daemon/tests/dbus.rs.
+-->
+<node>
+  <interface name="io.github.mrgryzon.Nibble.Daemon1">
+    <!--
+      All paired devices.
+    -->
+    <method name="Peers">
+      <arg name="peers" type="aa{sv}" direction="out"/>
+    </method>
+    <!--
+      One paired device.
+    -->
+    <method name="Peer">
+      <arg name="id" type="s" direction="in"/>
+      <arg name="peer" type="a{sv}" direction="out"/>
+    </method>
+    <!--
+      Open a pairing window (we are the responder) and return its link (secret: show it as a
+      QR code, never log it) and the seconds until it expires. Replaces an open window.
+    -->
+    <method name="OpenPairingWindow">
+      <arg name="link" type="s" direction="out"/>
+      <arg name="expires_in" type="u" direction="out"/>
+    </method>
+    <!--
+      Open a pairing window for an 8-digit code (we are the responder) and return the code as
+      it is shown, `1234 5678` (secret: never log it), and the seconds until it expires. While
+      it is open, this device's name is announced on the local network. Replaces an open window.
+    -->
+    <method name="OpenPairingCode">
+      <arg name="code" type="s" direction="out"/>
+      <arg name="expires_in" type="u" direction="out"/>
+    </method>
+    <!--
+      Look for devices that show a code: `PairingDeviceFound` and `PairingDeviceLost` follow.
+      Ends after `seconds`; another call starts them again and reports what is known.
+    -->
+    <method name="StartFindingDevices">
+      <arg name="seconds" type="u" direction="out"/>
+    </method>
+    <!--
+      Stop looking for devices that show a code.
+    -->
+    <method name="StopFindingDevices">
+    </method>
+    <!--
+      Pair with the device at `addresses` (`ip:port`) that shows `code` (we are the
+      initiator). One attempt, which uses the code up. Progress as for `PairFromLink`.
+    -->
+    <method name="PairFromCode">
+      <arg name="addresses" type="as" direction="in"/>
+      <arg name="code" type="s" direction="in"/>
+      <arg name="handle" type="t" direction="out"/>
+    </method>
+    <!--
+      Close the pairing window and abort a running `PairFromLink` or `PairFromCode` attempt.
+    -->
+    <method name="CancelPairing">
+    </method>
+    <!--
+      Pair using another device's link (we are the initiator). Progress arrives as
+      `PairingUpdate` signals with `Handle` = the returned value.
+    -->
+    <method name="PairFromLink">
+      <arg name="link" type="s" direction="in"/>
+      <arg name="handle" type="t" direction="out"/>
+    </method>
+    <!--
+      Remove a paired device (it is told if connected; `PeerRemoved` follows).
+    -->
+    <method name="Unpair">
+      <arg name="id" type="s" direction="in"/>
+    </method>
+    <!--
+      Change grants: keys `Send` (s: `auto`, `manual`, `never`), `Receive` (s: `auto`, `ask`,
+      `never`), `SendSensitive`, `ReceiveSensitive`, `Browse` (b) and `Files` (s: `save`, `ask`,
+      `off`), any subset.
+    -->
+    <method name="SetPeerGrants">
+      <arg name="id" type="s" direction="in"/>
+      <arg name="grants" type="a{sv}" direction="in"/>
+    </method>
+    <!--
+      The received copies that wait for the user (`Receive` = `ask`): no content.
+    -->
+    <method name="WaitingClips">
+      <arg name="clips" type="aa{sv}" direction="out"/>
+    </method>
+    <!--
+      The text of a waiting copy, to show it. Private: never log it. Refused for passwords.
+    -->
+    <method name="WaitingClipText">
+      <arg name="id" type="s" direction="in"/>
+      <arg name="text" type="s" direction="out"/>
+    </method>
+    <!--
+      The file of a waiting picture, to show it. Refused for passwords.
+    -->
+    <method name="WaitingClipImage">
+      <arg name="id" type="s" direction="in"/>
+      <arg name="data" type="ay" direction="out"/>
+    </method>
+    <!--
+      Put a waiting copy on the clipboard.
+    -->
+    <method name="TakeClip">
+      <arg name="id" type="s" direction="in"/>
+    </method>
+    <!--
+      Forget a waiting copy. Its sender is not told.
+    -->
+    <method name="DiscardClip">
+      <arg name="id" type="s" direction="in"/>
+    </method>
+    <!--
+      Send files (absolute paths, at most 128, no folders) to a paired device, now or when it is
+      connected again within a day. Returns the transfer; `FilesChanged` tells what happens.
+    -->
+    <method name="SendFiles">
+      <arg name="peer" type="s" direction="in"/>
+      <arg name="paths" type="as" direction="in"/>
+      <arg name="transfer" type="t" direction="out"/>
+    </method>
+    <!--
+      The transfers that are not over.
+    -->
+    <method name="FileTransfers">
+      <arg name="transfers" type="aa{sv}" direction="out"/>
+    </method>
+    <!--
+      Accept or decline the files of a transfer that is `asking`. Another one is ignored.
+    -->
+    <method name="AnswerFiles">
+      <arg name="transfer" type="t" direction="in"/>
+      <arg name="accept" type="b" direction="in"/>
+    </method>
+    <!--
+      Stop a transfer in either direction; files that have arrived stay. One that is over is
+      ignored.
+    -->
+    <method name="CancelFiles">
+      <arg name="transfer" type="t" direction="in"/>
+    </method>
+    <!--
+      Share a folder (absolute path): the devices with `Browse` may look through it and copy files
+      from it, nothing else. Fails with a reason for the user if it cannot be shared.
+    -->
+    <method name="ShareFolder">
+      <arg name="path" type="s" direction="in"/>
+      <arg name="folder" type="a{sv}" direction="out"/>
+    </method>
+    <!--
+      Stop sharing a folder; what a device reads from it ends at once. An unknown one is ignored.
+    -->
+    <method name="UnshareFolder">
+      <arg name="id" type="u" direction="in"/>
+    </method>
+    <!--
+      The folders this device shares.
+    -->
+    <method name="SharedFolders">
+      <arg name="folders" type="aa{sv}" direction="out"/>
+    </method>
+    <!--
+      Look into the shared folders of a device: `folder` 0 and no `path` for the list of them, else
+      an ID from that list and the names below it. The answer can take a minute.
+    -->
+    <method name="Browse">
+      <arg name="peer" type="s" direction="in"/>
+      <arg name="folder" type="u" direction="in"/>
+      <arg name="path" type="as" direction="in"/>
+      <arg name="listing" type="a{sv}" direction="out"/>
+    </method>
+    <!--
+      Copy files (names and sizes from `Browse`, at most 128) from that folder of a device into
+      `FileFolder`. Returns the transfer; `FilesChanged` tells what happens.
+    -->
+    <method name="CopyFiles">
+      <arg name="peer" type="s" direction="in"/>
+      <arg name="folder" type="u" direction="in"/>
+      <arg name="path" type="as" direction="in"/>
+      <arg name="files" type="a(st)" direction="in"/>
+      <arg name="transfer" type="t" direction="out"/>
+    </method>
+    <!--
+      The settings (see docs/desktop/dbus-api.md).
+    -->
+    <method name="GetSettings">
+      <arg name="settings" type="a{sv}" direction="out"/>
+    </method>
+    <!--
+      Change settings: any subset of the `GetSettings` keys. All or nothing.
+    -->
+    <method name="SetSettings">
+      <arg name="changes" type="a{sv}" direction="in"/>
+    </method>
+    <!--
+      The networks this computer is on and the chosen ones (names are private). Asks the
+      kernel each time.
+    -->
+    <method name="Networks">
+      <arg name="networks" type="aa{sv}" direction="out"/>
+    </method>
+    <!--
+      Add a network this computer is on (`Id` of `Networks`) to the chosen ones.
+    -->
+    <method name="AddNetwork">
+      <arg name="id" type="s" direction="in"/>
+    </method>
+    <!--
+      Take a network off the chosen ones.
+    -->
+    <method name="RemoveNetwork">
+      <arg name="id" type="s" direction="in"/>
+    </method>
+    <!--
+      Diagnostics (no content).
+    -->
+    <method name="Diagnostics">
+      <arg name="diagnostics" type="a{sv}" direction="out"/>
+    </method>
+    <!--
+      Read the current clipboard and send it (even if it was there before the daemon
+      started). Refused for password-manager items (unless synced) and received items.
+    -->
+    <method name="SendClipboardNow">
+    </method>
+    <!--
+      Connect the clipboard backend again now (for example after the portal consent was
+      denied or sharing was stopped: the daemon does not try again by itself).
+    -->
+    <method name="RetryBackend">
+    </method>
+    <!--
+      Turn "Sync" off or on (persisted).
+    -->
+    <method name="SetPaused">
+      <arg name="paused" type="b" direction="in"/>
+    </method>
+    <!--
+      Add an address (`ip:port`, `[ipv6]:port`, `host:port`) for a peer (`peer` = device ID)
+      or for any peer (`peer` empty).
+    -->
+    <method name="AddManualAddress">
+      <arg name="peer" type="s" direction="in"/>
+      <arg name="address" type="s" direction="in"/>
+    </method>
+    <!--
+      A peer was added or changed (name, grants, state).
+    -->
+    <signal name="PeerChanged">
+      <arg name="peer" type="a{sv}"/>
+    </signal>
+    <!--
+      A peer was removed; `reason` is `local` or `by-peer`.
+    -->
+    <signal name="PeerRemoved">
+      <arg name="id" type="s"/>
+      <arg name="reason" type="s"/>
+    </signal>
+    <!--
+      Pairing progress (never the link or code).
+    -->
+    <signal name="PairingUpdate">
+      <arg name="update" type="a{sv}"/>
+    </signal>
+    <!--
+      The code after a wrong attempt used up the last one, unicast to the caller of
+      `OpenPairingCode` only.
+    -->
+    <signal name="PairingCode">
+      <arg name="code" type="s"/>
+      <arg name="expires_in" type="u"/>
+    </signal>
+    <!--
+      A device that shows a code was found, or changed. Untrusted: any device on the network
+      can use any name.
+    -->
+    <signal name="PairingDeviceFound">
+      <arg name="device" type="a{sv}"/>
+    </signal>
+    <!--
+      A found device is gone.
+    -->
+    <signal name="PairingDeviceLost">
+      <arg name="id" type="s"/>
+    </signal>
+    <!--
+      Files were offered, moved on (a few times per second) or are over (`State` = `ended`: the
+      last signal of a transfer).
+    -->
+    <signal name="FilesChanged">
+      <arg name="transfer" type="a{sv}"/>
+    </signal>
+    <!--
+      The list of `WaitingClips` changed. No content, no IDs: ask for the list.
+    -->
+    <signal name="WaitingClipsChanged">
+    </signal>
+    <!--
+      Core status changed (`starting`, `running`, `stopped`, `failed`) with a detail.
+    -->
+    <signal name="StatusChanged">
+      <arg name="status" type="s"/>
+      <arg name="detail" type="s"/>
+    </signal>
+    <!--
+      An item was sent or received: `direction` (`sent`, `received`), `peer` (device ID;
+      empty for `sent`), `item` (`<origin>.<counter>`). Never content or size.
+    -->
+    <signal name="ClipboardActivity">
+      <arg name="direction" type="s"/>
+      <arg name="peer" type="s"/>
+      <arg name="item" type="s"/>
+    </signal>
+    <!--
+      The clipboard backend's short name (`ext-data-control`, `wlr-data-control`, `x11`,
+      `portal`, `fake`; empty: none).
+    -->
+    <property name="Backend" type="s" access="read"/>
+    <!--
+      `disabled`, `connecting`, `running`, `unavailable`; `stopped` and `denied`: the user
+      stopped or refused the clipboard access, `RetryBackend` allows it again.
+    -->
+    <property name="BackendState" type="s" access="read"/>
+    <!--
+      This device: `DeviceId`, `Fingerprint`, `FingerprintShort`, `Name`, `Kind`.
+    -->
+    <property name="Identity" type="a{sv}" access="read"/>
+    <!--
+      Where peers can reach the endpoint (`ip:port`, `[ipv6]:port`): the local interface
+      addresses (after the interface filter) with `ListeningPort`. Empty while not listening.
+    -->
+    <property name="ListeningAddresses" type="as" access="read"/>
+    <!--
+      The UDP and TCP port the endpoint listens on (0: not listening). Open both in the firewall
+      for inbound connections; it is the persisted per-install port unless that was busy.
+    -->
+    <property name="ListeningPort" type="q" access="read"/>
+    <!--
+      "Sync" is off.
+    -->
+    <property name="Paused" type="b" access="read"/>
+    <!--
+      Why nothing is listening although the core runs ("where to sync"): empty,
+      `waiting-for-device` or `network-not-chosen`.
+    -->
+    <property name="Silent" type="s" access="read"/>
+    <!--
+      Core status: `starting`, `running`, `stopped`, `failed`.
+    -->
+    <property name="Status" type="s" access="read"/>
+    <!--
+      `nibbled` version.
+    -->
+    <property name="Version" type="s" access="read">
+      <annotation name="org.freedesktop.DBus.Property.EmitsChangedSignal" value="const"/>
+    </property>
+  </interface>
+</node>

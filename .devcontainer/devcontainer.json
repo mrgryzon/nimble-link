@@ -1,0 +1,77 @@
+{
+  "name": "nimble-link",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "args": {
+      // Android emulator + API 37 system image. Needs the --device=/dev/kvm runArg
+      // below. To opt out (host without KVM): set "false" here AND remove that runArg.
+      "ANDROID_EMULATOR": "true"
+    }
+  },
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": {},
+    // Host Docker daemon: archlinux containers for PKGBUILD/namcap and the
+    // Arch compositor test matrix, reproducibility builds in clean containers.
+    "ghcr.io/devcontainers/features/docker-outside-of-docker:1": { "moby": false }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "rust-lang.rust-analyzer",
+        "vadimcn.vscode-lldb",
+        "tamasfe.even-better-toml",
+        "fwcd.kotlin",
+        "vscjava.vscode-gradle",
+        "zxh404.vscode-proto3",
+        "github.vscode-github-actions",
+        "timonwong.shellcheck",
+        "redhat.vscode-yaml",
+        "EditorConfig.EditorConfig",
+        "bierner.markdown-mermaid"
+      ],
+      "settings": {
+        "rust-analyzer.check.command": "clippy",
+        "files.eol": "\n",
+        "files.insertFinalNewline": true,
+        "files.trimTrailingWhitespace": true
+      }
+    }
+  },
+  // Same layout as on the host: the checkout, and a folder for Git worktrees beside it.
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspaces/nimble-link/repo,type=bind",
+  "workspaceFolder": "/workspaces/nimble-link/repo",
+  // Host side: the worktree folder must exist before it can be bind-mounted.
+  "initializeCommand": "mkdir -p \"${localWorkspaceFolder}/../worktrees\"",
+  "mounts": [
+    "source=cargo-cache,target=/usr/local/cargo/registry,type=volume",
+    "source=cargo-git-cache,target=/usr/local/cargo/git,type=volume",
+    "source=gradle-cache,target=/home/vscode/.gradle,type=volume",
+    "source=gh-config,target=/home/vscode/.config/gh,type=volume",
+    // Emulator: AVDs, and system images installed on demand (android-emulator.sh install <api>)
+    "source=nibble-avd,target=/home/vscode/.android/avd,type=volume",
+    "source=nibble-emulator-sdk,target=/opt/android-sdk-extra,type=volume",
+    "source=${localWorkspaceFolder}/../worktrees,target=/workspaces/nimble-link/worktrees,type=bind"
+  ],
+  "containerEnv": {
+    "CARGO_TERM_COLOR": "always"
+  },
+  "remoteEnv": {
+    "GIT_EDITOR": "codium --wait"
+  },
+  "remoteUser": "vscode",
+  "runArgs": [
+    "--hostname=nimble-link-dev",
+    // With host networking Docker doesn't add the hostname to /etc/hosts (sudo warns).
+    "--add-host=nimble-link-dev:127.0.1.1",
+    // Host networking: phones on the LAN can reach a peer/daemon running in the
+    // container (QUIC/UDP), and mDNS multicast works. No port forwarding needed.
+    "--network=host",
+    // KVM for the Android emulator. Docker fails to start the container if the host has
+    // no /dev/kvm (e.g. no virtualisation, or Docker Desktop on macOS/Windows): remove
+    // this line and set ANDROID_EMULATOR to "false" above.
+    "--device=/dev/kvm"
+    // USB adb to a real phone (wireless adb works without this): "--device=/dev/bus/usb"
+  ],
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+  "postStartCommand": "if [ -c /dev/kvm ] && ! [ -w /dev/kvm ]; then sudo chmod 666 /dev/kvm; fi"
+}

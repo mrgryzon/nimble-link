@@ -1,0 +1,21 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// Nibble Link wire protocol, v1: header frame of every non-control stream.
+// Normative text: docs/protocol/03-transport-and-streams.md.
+syntax = "proto3";
+
+package nibble.v1;
+
+enum StreamKind {
+  STREAM_KIND_UNSPECIFIED = 0;
+  STREAM_KIND_CLIP_PAYLOAD = 1;   // uni: raw bytes of one ClipRep
+  STREAM_KIND_FILE = 2;           // uni: raw bytes of one file from an offset, then its hash
+  STREAM_KIND_FS_RPC = 3;         // bidi: one FsRequest and its answer
+  STREAM_KIND_INPUT_RELIABLE = 4; // reserved
+}
+
+message StreamHeader {
+  StreamKind kind = 1;
+  uint64 transfer_id = 2; // of the ClipRequest or FileRequest it answers (FS_RPC: 0)
+  uint64 size = 3;        // number of raw bytes that follow (FILE: without the 32 bytes of the hash; FS_RPC: 0)
+}

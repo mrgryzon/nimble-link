@@ -1,0 +1,48 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Maintainer: mrgryzon
+#
+# Builds what is committed in this checkout, nothing else: `makepkg -si` here installs or updates.
+pkgname=nibble-link
+_repo=$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel)
+# The number of commits makes every newer checkout a newer package. Not a pkgver() function:
+# makepkg would write its result into this file.
+pkgver=$(sed -n 's/^version = "\(.*\)"/\1/p' "$_repo/Cargo.toml" | head -n 1).r$(git -C "$_repo" rev-list --count HEAD).g$(git -C "$_repo" rev-parse --short=7 HEAD)
+pkgrel=1
+pkgdesc='Clipboard sync between Android phones and Linux PCs on the local network'
+arch=('x86_64')
+url='https://github.com/mrgryzon/nimble-link'
+license=('GPL-3.0-or-later')
+depends=('dbus' 'gcc-libs' 'glib2' 'glibc' 'gtk4' 'hicolor-icon-theme' 'libadwaita' 'pango')
+makedepends=('cargo' 'git')
+optdepends=('xdg-desktop-portal-gnome: clipboard access on GNOME'
+            'org.freedesktop.secrets: keep the device key in the keyring')
+# LTO flags from makepkg.conf break the C code of aws-lc.
+options=('!lto' '!debug')
+source=("$pkgname::git+file://$_repo#commit=$(git -C "$_repo" rev-parse HEAD)")
+sha256sums=('SKIP')
+
+prepare() {
+    cd "$pkgname"
+    cargo fetch --locked --target "$CARCH-unknown-linux-gnu"
+}
+
+build() {
+    cd "$pkgname"
+    export CARGO_TARGET_DIR=target
+    cargo build --frozen --release -p nibble-daemon -p nibble-gtk
+}
+
+package() {
+    cd "$pkgname"
+    local id=io.github.mrgryzon.Nibble
+    install -Dm755 -t "$pkgdir/usr/bin" target/release/nibbled target/release/nibble-gtk
+    install -Dm644 -t "$pkgdir/usr/lib/systemd/user" packaging/systemd/nibbled.service
+    install -Dm644 -t "$pkgdir/usr/share/dbus-1/services" "packaging/dbus/$id.Daemon1.service" \
+        "packaging/dbus/$id.service"
+    install -Dm644 -t "$pkgdir/usr/share/applications" "packaging/desktop/$id.desktop"
+    install -Dm644 -t "$pkgdir/usr/share/icons/hicolor/scalable/apps" "packaging/icons/$id.svg" \
+        "packaging/icons/$id-waiting.svg" "packaging/icons/$id-paused.svg" "packaging/icons/$id-attention.svg"
+    ln -s "$id.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/$id-linked.svg"
+    install -Dm644 -t "$pkgdir/usr/share/icons/hicolor/symbolic/apps" "packaging/icons/$id-symbolic.svg"
+    # The autostart entry is left out: with it, "Start with your session" in the window is hidden.
+}

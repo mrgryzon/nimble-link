@@ -1,0 +1,66 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// Nibble Link wire protocol, v1: clipboard messages (capability "clip.text").
+// Normative text: docs/protocol/04-messages.md and 05-clipboard-sync.md.
+syntax = "proto3";
+
+package nibble.v1;
+
+import "nibble/v1/common.proto";
+
+enum Sensitivity {
+  SENSITIVITY_NORMAL = 0;      // also the meaning of an absent field
+  SENSITIVITY_SENSITIVE = 1;   // flagged by the source platform (password manager hint, EXTRA_IS_SENSITIVE)
+  SENSITIVITY_USER_MARKED = 2; // the user marked it sensitive
+  // Receivers treat unknown values as SENSITIVE.
+}
+
+enum ClipSource {
+  CLIP_SOURCE_UNSPECIFIED = 0;
+  CLIP_SOURCE_AUTO = 1;   // clipboard watcher
+  CLIP_SOURCE_MANUAL = 2; // explicit user action (tile, share, button)
+}
+
+enum AckStatus {
+  ACK_STATUS_UNSPECIFIED = 0;     // invalid on the wire
+  ACK_STATUS_APPLIED = 1;
+  ACK_STATUS_DUPLICATE = 2;       // ClipItemId already seen
+  ACK_STATUS_STALE = 3;           // older than the receiver's current item
+  ACK_STATUS_REJECTED_POLICY = 4; // local policy (sensitive, disabled direction, foreign origin, ...)
+  ACK_STATUS_TOO_LARGE = 5;       // above the receiver's limits
+  ACK_STATUS_UNAVAILABLE = 6;     // the pull failed (NOT_AVAILABLE, reset, timeout)
+  ACK_STATUS_INVALID = 7;         // inconsistent offer or payload (hash mismatch, bad UTF-8, ...)
+  ACK_STATUS_RATE_LIMITED = 8;    // above the receiver's offer rate
+}
+
+message ClipOffer {
+  ClipItemId id = 1;
+  uint64 hlc = 2;              // (unix_ms << 16) | logical
+  bytes content_hash = 3;      // 32 bytes, equals reps[0].hash
+  repeated ClipRep reps = 4;   // preferred first; v1.0: exactly one, "text/plain;charset=utf-8"
+  Sensitivity sensitivity = 5;
+  uint32 ttl_seconds = 6;      // receiver clears after this many seconds; 0 = never
+  ClipSource source = 7;
+
+  reserved 8;
+  reserved "hops"; // no forwarding by design
+}
+
+message ClipRep {
+  string mime = 1;               // canonical MIME form (docs/protocol/05)
+  uint64 size = 2;               // data length in bytes, >= 1
+  bytes hash = 3;                // 32 bytes, content hash of this representation
+  optional bytes inline_data = 4; // present iff the data is sent inline
+}
+
+message ClipRequest {
+  ClipItemId id = 1;
+  string mime = 2;        // one of the offer's reps
+  uint64 transfer_id = 3; // chosen by the requester, nonzero, strictly increasing per connection
+  uint64 offset = 4;      // v1.0: must be 0 (resume is reserved)
+}
+
+message ClipAck {
+  ClipItemId id = 1;
+  AckStatus status = 2;
+}

@@ -1,0 +1,75 @@
+# The one check that runs for Rust changes: a single job, because GitHub bills every job rounded
+# up to a full minute. It repeats the local checks (CONTRIBUTING.md, "Checks") on a clean machine.
+# Everything heavier (compositors, fuzzing, emulator, dev container image) runs locally:
+# CONTRIBUTING.md, "Tests that need more".
+# Runs in Debian 13: Ubuntu's GTK/libadwaita are older than the GTK 4.18 / libadwaita 1.7 floor.
+# Tool pins mirror .devcontainer/Dockerfile ARGs and rust-toolchain.toml.
+name: ci
+
+on:
+  pull_request:
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "android/**"
+      - ".devcontainer/**"
+      - ".github/workflows/android.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_DENY_VERSION: "0.22.3"
+  CARGO_NEXTEST_VERSION: "0.9.152"
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    container: debian:trixie
+    steps:
+      - name: System packages
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            ca-certificates curl git build-essential pkg-config python3 \
+            libgtk-4-dev libadwaita-1-dev protobuf-compiler
+      - uses: actions/checkout@v7
+      - name: Toolchain (rust-toolchain.toml)
+        run: |
+          # The checkout belongs to another user than the container's root.
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          "$HOME/.cargo/bin/rustup" toolchain install
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deny@${{ env.CARGO_DENY_VERSION }},cargo-nextest@${{ env.CARGO_NEXTEST_VERSION }}
+      - uses: Swatinem/rust-cache@v2
+
+      # Quick checks first, so that a trivial mistake costs little.
+      - run: cargo fmt --all -- --check
+      - run: cargo xtask spdx
+      - name: Licenses and advisories (workspace and fuzz crate)
+        run: |
+          cargo deny --locked check
+          cargo deny --locked --manifest-path fuzz/Cargo.toml --config deny.toml check
+      - name: Proto schema, generated code, bindings and test vectors
+        run: |
+          protoc -I proto --descriptor_set_out=/dev/null proto/nibble/v1/*.proto
+          cargo xtask proto --check
+          cargo xtask vectors --check
+          cargo xtask bindings --check
+          for t in crosscheck crosscheck_sync crosscheck_crypto; do
+            python3 -B "testvectors/tools/$t.py"
+          done
+
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo nextest run --workspace --locked
+      - run: cargo test --workspace --doc --locked

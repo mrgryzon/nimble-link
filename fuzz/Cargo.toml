@@ -1,0 +1,119 @@
+[package]
+name = "nibble-fuzz"
+description = "cargo-fuzz targets for the network-facing parsers and state machines."
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.100"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/mrgryzon/nimble-link"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+# Not a member of the root workspace: stable `cargo` commands and `--locked` checks of the
+# workspace never see this crate (it needs nightly and libFuzzer). It has its own Cargo.lock.
+[workspace]
+
+[dependencies]
+libfuzzer-sys = "0.4"
+arbitrary = { version = "1", features = ["derive"] }
+bytes = "1.12"
+prost = { version = "0.14.6", default-features = false, features = ["std", "derive"] }
+blake3 = { version = "1.8", default-features = false, features = ["std"] }
+serde_json = "1.0.157"
+nibble-proto = { path = "../crates/nibble-proto" }
+nibble-crypto = { path = "../crates/nibble-crypto" }
+nibble-sync = { path = "../crates/nibble-sync" }
+nibble-discovery = { path = "../crates/nibble-discovery", default-features = false }
+nibble-transport = { path = "../crates/nibble-transport" }
+nibble-core = { path = "../crates/nibble-core", default-features = false, features = ["sim"] }
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+rust_2018_idioms = { level = "warn", priority = -1 }
+missing_debug_implementations = "warn"
+
+[[bin]]
+name = "frame_decoder"
+path = "fuzz_targets/frame_decoder.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "control_reader"
+path = "fuzz_targets/control_reader.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "pair_reader"
+path = "fuzz_targets/pair_reader.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "stream_header_reader"
+path = "fuzz_targets/stream_header_reader.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "messages_roundtrip"
+path = "fuzz_targets/messages_roundtrip.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "pairing_uri"
+path = "fuzz_targets/pairing_uri.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "sync_offer"
+path = "fuzz_targets/sync_offer.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "disc_instance"
+path = "fuzz_targets/disc_instance.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "cache_snapshot"
+path = "fuzz_targets/cache_snapshot.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "pairing_sm"
+path = "fuzz_targets/pairing_sm.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "stream_rx"
+path = "fuzz_targets/stream_rx.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fs_rx"
+path = "fuzz_targets/fs_rx.rs"
+test = false
+doc = false
+bench = false

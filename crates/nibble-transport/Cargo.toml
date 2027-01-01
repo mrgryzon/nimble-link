@@ -1,0 +1,28 @@
+[package]
+name = "nibble-transport"
+description = "QUIC endpoint and connection manager: dial/accept/dedup, stream kinds, keepalive and backoff."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+nibble-proto = { path = "../nibble-proto" }
+nibble-crypto = { path = "../nibble-crypto" }
+quinn.workspace = true
+quinn-proto.workspace = true
+rustls.workspace = true
+tokio = { workspace = true, features = ["io-util"] }
+socket2.workspace = true
+if-addrs.workspace = true
+bytes.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+
+[lints]
+workspace = true

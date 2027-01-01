@@ -1,0 +1,71 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// Nibble Link wire protocol, v1: the pairing ALPN `nibble-pair/1`.
+// Every frame on the pairing stream is one PairEnvelope.
+// Normative text: docs/protocol/02-pairing.md.
+syntax = "proto3";
+
+package nibble.v1;
+
+import "nibble/v1/common.proto";
+
+message PairEnvelope {
+  oneof body {
+    PairRequest req = 1;
+    PairAccept acc = 2;
+    PairComplete done = 3;
+    PairReject rej = 4;
+    PairShare share = 5;     // v = 2 only
+    PairConfirm confirm = 6; // v = 2 only
+  }
+}
+
+// Initiator -> responder. v = 1 (QR code or link): fields 2-5. v = 2 (8-digit code): only
+// `share`, and nothing that says who the initiator is.
+message PairRequest {
+  uint32 v = 1;        // pairing version, 1 or 2
+  bytes mac = 2;       // 32 bytes, mac_I
+  string name = 3;     // <= 64 bytes UTF-8
+  DeviceKind kind = 4;
+  bytes disc_key = 5;  // 32 bytes, the initiator's discovery key
+  bytes share = 6;     // 32 bytes, Y_I
+}
+
+// Responder -> initiator, the answer to a PairRequest with v = 2.
+message PairShare {
+  bytes share = 1;     // 32 bytes, Y_R
+}
+
+// Initiator -> responder, v = 2: the one guess of the code.
+message PairConfirm {
+  bytes mac = 1;       // 32 bytes, mac_I
+}
+
+// Responder -> initiator, only after mac_I verified.
+message PairAccept {
+  bytes mac = 1;       // 32 bytes, mac_R
+  string name = 2;
+  DeviceKind kind = 3;
+  bytes disc_key = 4;  // 32 bytes, the responder's discovery key
+}
+
+// Initiator -> responder, after mac_R verified and the responder stored. The fields are
+// for v = 2 only: with v = 1 they were in the PairRequest.
+message PairComplete {
+  string name = 1;     // <= 64 bytes UTF-8
+  DeviceKind kind = 2;
+  bytes disc_key = 3;  // 32 bytes, the initiator's discovery key
+}
+
+enum PairRejectReason {
+  PAIR_REJECT_REASON_UNSPECIFIED = 0;
+  PAIR_REJECT_REASON_AUTH_FAILED = 1;         // MAC mismatch, or no valid secret
+  PAIR_REJECT_REASON_UNSUPPORTED_VERSION = 2; // PairRequest.v not supported
+  PAIR_REJECT_REASON_BAD_REQUEST = 3;         // malformed fields
+  PAIR_REJECT_REASON_CANCELLED = 4;           // user closed the pairing screen
+}
+
+// Either side. Followed by CONNECTION_CLOSE(PAIRING_FAILED).
+message PairReject {
+  PairRejectReason reason = 1;
+}

@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Install to /etc/ufw/applications.d/nibble. mDNS only; the random listening port (UDP and TCP) is opened
+# separately (see packaging/README.md). Enable: ufw allow from 192.168.0.0/16 to any app Nibble
+[Nibble]
+title=Nibble Link
+description=Nibble Link clipboard sync, mDNS discovery (UDP 5353)
+ports=5353/udp

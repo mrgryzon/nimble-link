@@ -1,0 +1,8 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc f538a68d961790186b15fe0b058a9cdf8ef5f26c59003a2ee3df98413dda846e # shrinks to seed = 6960457531723166910, max_lat = 164, t = 0
+cc 000b3586667c1f9dda7ce56e30e456be73e7d8c5be1a9683683130cb4a3e18c3 # shrinks to s = Scenario { seed: 6183235994474428274, max_lat: 86, lo_reach: [true], hi_reach: [false, false, true], lo_learn: 7413, hi_learn: 3110, short_grace: false, net_change: None }
