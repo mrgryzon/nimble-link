@@ -1,13 +1,13 @@
 # Security policy
 
-There is no release yet. Fixes go to the `master` branch, so please check that a
-problem still exists there before you report it.
+Only the newest release gets fixes. They go to the `master` branch first, so please check
+that a problem still exists there before you report it.
 
 ## Reporting a vulnerability
 
 Please do not report security problems in public issues. Open the repository's
 **Security** tab, choose "Report a vulnerability" and describe the problem there; only the
-maintainer sees it. Include the commit, the system, and the steps to reproduce it.
+maintainer sees it. Include the version or commit, the system, and the steps to reproduce it.
 
 This is a spare-time project with one maintainer: expect an answer within a few days, not
 hours. We will agree with you on when to publish it, and credit you unless you prefer

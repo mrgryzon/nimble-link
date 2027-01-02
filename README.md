@@ -4,10 +4,9 @@ Nibble Link shares the clipboard and files between Android phones and Linux PCs 
 your own network. Copy on the PC, paste on the phone, and the other way round. Your
 devices connect to each other directly and encrypted: no account, no cloud, no server.
 
-**Nibble Link is not released yet.** There are no packages to download; you can
-[build it yourself](#installing). It works in everyday use on the maintainer's devices,
-but it is young, and much of it has been tested on few phones and PCs
-([what is tested](#what-is-tested)).
+Packages and the Android app are on the [releases page](https://github.com/mrgryzon/nimble-link/releases), see [Installing](#installing).
+Nibble Link works in everyday use on the maintainer's devices, but it is young, and much of
+it has been tested on few phones and PCs ([what is tested](#what-is-tested)).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/overview-dark.png">
@@ -63,7 +62,7 @@ makepkg -si -p PKGBUILD-git
 
 pacman does not update it by itself: to update, run the same again. Then start "Nibble Link" from the menu.
 
-**Ready-made packages:** releases will have these; there is no release yet.
+**Ready-made packages** are on the [releases page](https://github.com/mrgryzon/nimble-link/releases):
 
 | Distribution | Package | Tried |
 |---|---|---|
@@ -75,7 +74,8 @@ pacman does not update it by itself: to update, run the same again. Then start "
 Ubuntu 24.04, Linux Mint 22 and Debian 12 are not supported: their GTK and libadwaita are too old. All ways
 to install, and the firewall: [packaging/README.md](packaging/README.md).
 
-**Android:** build the APK and sign it with your own key:
+**Android:** download `nibble-link-X.Y.Z.apk` from the [releases page](https://github.com/mrgryzon/nimble-link/releases) on the phone and open it;
+Android asks once whether to allow apps from there. Or build it and sign it with your own key:
 [android/README.md](android/README.md#release-signing).
 
 **Pair them:** choose "Add device" on one of the two, and scan or type its code on the other.

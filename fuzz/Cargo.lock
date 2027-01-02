@@ -448,7 +448,7 @@ dependencies = [
 
 [[package]]
 name = "nibble-core"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "blake3",
  "bytes",
@@ -469,7 +469,7 @@ dependencies = [
 
 [[package]]
 name = "nibble-crypto"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aws-lc-rs",
  "blake3",
@@ -485,7 +485,7 @@ dependencies = [
 
 [[package]]
 name = "nibble-discovery"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "nibble-crypto",
  "serde",
@@ -495,7 +495,7 @@ dependencies = [
 
 [[package]]
 name = "nibble-fuzz"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "arbitrary",
  "blake3",
@@ -513,7 +513,7 @@ dependencies = [
 
 [[package]]
 name = "nibble-proto"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "bytes",
  "prost",
@@ -522,14 +522,14 @@ dependencies = [
 
 [[package]]
 name = "nibble-sync"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "nibble-proto",
 ]
 
 [[package]]
 name = "nibble-transport"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "bytes",
  "if-addrs",

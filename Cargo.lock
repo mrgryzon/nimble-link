@@ -1668,7 +1668,7 @@ dependencies = [
 
 [[package]]
 name = "nibble-cli"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "clap",
  "nibble-core",
@@ -1684,7 +1684,7 @@ dependencies = [
 
 [[package]]
 name = "nibble-clipboard"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "ashpd",
  "futures-util",
@@ -1701,7 +1701,7 @@ dependencies = [
 
 [[package]]
 name = "nibble-core"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "blake3",
  "bytes",
@@ -1725,7 +1725,7 @@ dependencies = [
 
 [[package]]
 name = "nibble-crypto"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aws-lc-rs",
  "blake3",
@@ -1743,7 +1743,7 @@ dependencies = [
 
 [[package]]
 name = "nibble-daemon"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "blake3",
  "clap",
@@ -1771,7 +1771,7 @@ dependencies = [
 
 [[package]]
 name = "nibble-discovery"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "futures-util",
  "if-addrs 0.16.0",
@@ -1787,7 +1787,7 @@ dependencies = [
 
 [[package]]
 name = "nibble-ffi"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "nibble-core",
  "nibble-proto",
@@ -1800,7 +1800,7 @@ dependencies = [
 
 [[package]]
 name = "nibble-gtk"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "gtk4",
  "libadwaita",
@@ -1815,7 +1815,7 @@ dependencies = [
 
 [[package]]
 name = "nibble-platform-linux"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "futures-util",
  "if-addrs 0.16.0",
@@ -1831,7 +1831,7 @@ dependencies = [
 
 [[package]]
 name = "nibble-proto"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "bytes",
  "data-encoding",
@@ -1845,7 +1845,7 @@ dependencies = [
 
 [[package]]
 name = "nibble-sync"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "blake3",
  "data-encoding",
@@ -1857,7 +1857,7 @@ dependencies = [
 
 [[package]]
 name = "nibble-testkit"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "blake3",
  "bytes",
@@ -1878,7 +1878,7 @@ dependencies = [
 
 [[package]]
 name = "nibble-transport"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "bytes",
  "if-addrs 0.16.0",
@@ -3817,7 +3817,7 @@ checksum = "acf4d1bc32aa46eec18caa634ec3cf4c05bfa151f12b93b510b15190f69a1ca8"
 
 [[package]]
 name = "xtask"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "blake3",
  "data-encoding",
