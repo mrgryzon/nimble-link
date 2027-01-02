@@ -145,7 +145,8 @@ class MainActivity : ComponentActivity() {
 }
 
 private enum class Screen {
-    MAIN, ADD, SCAN, PASTE, ENTER, SHOW, DEVICE, BROWSE, SHARED, FOLDER, DIAGNOSTICS, WHERE, AUTO, ABOUT, LICENCES
+    MAIN, ADD, SCAN, PASTE, ENTER, SHOW, DEVICE, BROWSE, SHARED, FOLDER, DIAGNOSTICS, WHERE, ADVANCED, AUTO,
+    ABOUT, LICENCES
 }
 
 @Composable
@@ -163,6 +164,8 @@ private fun NibbleApp(
     var address by rememberSaveable { mutableStateOf("") }
     // "Shared folders" was opened from a device's page, and goes back there.
     var fromDevice by rememberSaveable { mutableStateOf(false) }
+    // The same for "Automatic sending" and "Advanced".
+    var fromAdvanced by rememberSaveable { mutableStateOf(false) }
     val peers by NodeRunner.peers.collectAsState()
     val peer = peers.find { it.id == device }
     val pairing by NodeRunner.pairing.collectAsState()
@@ -185,6 +188,7 @@ private fun NibbleApp(
                 screen = Screen.ADD
             }
             screen == Screen.SHARED && fromDevice -> screen = Screen.DEVICE
+            screen == Screen.AUTO && fromAdvanced -> screen = Screen.ADVANCED
             screen == Screen.LICENCES -> screen = Screen.ABOUT
             else -> leave()
         }
@@ -238,6 +242,10 @@ private fun NibbleApp(
         screen == Screen.SHOW -> ShowScreen(pairing)
         screen == Screen.DIAGNOSTICS -> DiagnosticsScreen { screen = Screen.WHERE }
         screen == Screen.WHERE -> WhereScreen()
+        screen == Screen.ADVANCED -> AdvancedScreen {
+            fromAdvanced = true
+            screen = Screen.AUTO
+        }
         screen == Screen.AUTO -> AutoScreen()
         screen == Screen.ABOUT -> AboutScreen { screen = Screen.LICENCES }
         screen == Screen.LICENCES -> LicencesScreen()
@@ -261,7 +269,11 @@ private fun NibbleApp(
             },
             onDiagnostics = { screen = Screen.DIAGNOSTICS },
             onWhere = { screen = Screen.WHERE },
-            onAuto = { screen = Screen.AUTO },
+            onAuto = {
+                fromAdvanced = false
+                screen = Screen.AUTO
+            },
+            onAdvanced = { screen = Screen.ADVANCED },
             onAbout = { screen = Screen.ABOUT },
             onFolder = { screen = Screen.FOLDER },
             onShared = {
@@ -292,6 +304,7 @@ private fun MainScreen(
     onDiagnostics: () -> Unit,
     onWhere: () -> Unit,
     onAuto: () -> Unit,
+    onAdvanced: () -> Unit,
     onAbout: () -> Unit,
     onFolder: () -> Unit,
     onShared: () -> Unit,
@@ -301,7 +314,7 @@ private fun MainScreen(
     Page(
         stringResource(R.string.app_name),
         back = false,
-        actions = { Menu(onDiagnostics, onAbout) },
+        actions = { Menu(onDiagnostics, onAdvanced, onAbout) },
     ) {
         RemovalLines()
         SyncCard(onWhere, onAuto)
@@ -316,14 +329,18 @@ private fun MainScreen(
 }
 
 @Composable
-private fun Menu(onDiagnostics: () -> Unit, onAbout: () -> Unit) {
+private fun Menu(onDiagnostics: () -> Unit, onAdvanced: () -> Unit, onAbout: () -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
         IconButton({ open = true }) {
             Icon(painterResource(R.drawable.ic_menu), stringResource(R.string.menu))
         }
         DropdownMenu(open, onDismissRequest = { open = false }) {
-            listOf(R.string.diagnostics to onDiagnostics, R.string.about to onAbout).forEach { (title, go) ->
+            listOf(
+                R.string.diagnostics to onDiagnostics,
+                R.string.advanced to onAdvanced,
+                R.string.about to onAbout,
+            ).forEach { (title, go) ->
                 DropdownMenuItem(
                     text = { Text(stringResource(title)) },
                     onClick = {
@@ -456,13 +473,11 @@ private fun Settings(onWhere: () -> Unit, onFolder: () -> Unit, onShared: () -> 
             },
             onClick = onShared,
         )
-        Divide()
-        NavRow(
-            R.drawable.ic_clipboard,
-            stringResource(R.string.auto),
-            stringResource(auto.text),
-            onClick = onAuto,
-        )
+        // Experimental: until it is turned on, only under "Advanced".
+        if (auto != AutoState.OFF) {
+            Divide()
+            AutoRow(onAuto)
+        }
         Divide()
         var previews by remember { mutableStateOf(previewsWanted(context)) }
         SwitchRow(

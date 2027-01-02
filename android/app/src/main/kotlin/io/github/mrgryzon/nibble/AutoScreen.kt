@@ -63,6 +63,20 @@ internal fun AutoPausedLine(onOpen: () -> Unit) {
     }
 }
 
+/** The way to [AutoScreen], with its state. */
+@Composable
+internal fun AutoRow(onOpen: () -> Unit) {
+    val state by AutoMode.state.collectAsState()
+    NavRow(R.drawable.ic_clipboard, stringResource(R.string.auto), stringResource(state.text), onClick = onOpen)
+}
+
+/** What few people need. */
+@Composable
+internal fun AdvancedScreen(onAuto: () -> Unit) = Page(R.string.advanced) {
+    Group { AutoRow(onAuto) }
+    Line(R.string.auto_experimental)
+}
+
 /** Automatic sending: what it is, what it needs, and whether it works here. */
 @Composable
 internal fun AutoScreen() {

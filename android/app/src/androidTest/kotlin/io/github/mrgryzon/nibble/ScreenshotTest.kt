@@ -136,7 +136,6 @@ class ScreenshotTest {
         for ((row, name) in listOf(
             R.string.received_files to "received",
             R.string.shared_folders to "shared",
-            R.string.auto to "auto",
         )) {
             tap(text(row))
             page("$mode-$name")
@@ -146,6 +145,12 @@ class ScreenshotTest {
         shot("$mode-menu")
         tap(text(R.string.diagnostics))
         page("$mode-diagnostics")
+        back()
+        menu(R.string.advanced)
+        page("$mode-advanced")
+        tap(text(R.string.auto))
+        page("$mode-auto")
+        back()
         back()
         menu(R.string.about)
         page("$mode-about")

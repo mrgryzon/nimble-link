@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Headless-compositor clipboard tests, run inside a `debian:trixie` or `archlinux`
-# container as root. `run-local.sh` starts it in a throwaway container; it does not run on GitHub.
+# container as root. `run-local.sh` starts it in a throwaway container, also for the weekly workflow on GitHub.
 #
 #   run-compositor-tests.sh <debian|arch> [step...]
 #

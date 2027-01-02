@@ -13,7 +13,7 @@
 # and not the system host name of `av`.
 #
 # Needs: docker CLI with a daemon, debian:trixie-slim (apt inside the image build needs internet),
-# cargo. Containers and network are removed on exit (KEEP=1 keeps them). Not part of CI.
+# cargo. Containers and network are removed on exit (KEEP=1 keeps them). GitHub runs it weekly.
 #
 #   crates/nibble-discovery/docker/avahi-fallback.sh      (SKIP_BUILD=1 reuses the example binary)
 set -euo pipefail

@@ -19,7 +19,7 @@
 #                         $(docker ps -aq --filter label=nibble-test=netns); docker network
 #                         rm <name>)
 #
-# Not part of CI.
+# GitHub runs it weekly.
 set -euo pipefail
 
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)

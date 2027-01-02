@@ -120,7 +120,7 @@ on also on an Android 11 (API 30) phone; the versions in between follow Android'
 
 ## Automatic sending (experimental)
 
-Sends what you copy in any app without a tap (ADR 0006). Off by default; the page "Automatic sending" in the app
+Sends what you copy in any app without a tap (ADR 0006). Off by default; the page "Automatic sending" (menu, "Advanced")
 explains it, shows what is missing and has the test that must pass before it can be switched on. Once, from a PC
 with USB debugging on:
 

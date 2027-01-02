@@ -160,6 +160,7 @@
     <string name="change_starting">Sync is starting.</string>
     <string name="change_failed">This can be changed when sync works.</string>
 
+    <string name="advanced">Advanced</string>
     <string name="auto">Automatic sending</string>
     <string name="auto_experimental">Experimental. It works only on some phones.</string>
     <string name="auto_what">What you copy in any app is sent without a tap. To notice a copy, the app follows the system log, only the lines about the clipboard. It then takes the focus for a moment to read the clip.</string>

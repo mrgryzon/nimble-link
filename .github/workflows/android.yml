@@ -1,11 +1,14 @@
-# Android checks, only for pull requests that touch android/ or nibble-ffi.
+# Android checks, only for changes that touch android/ or nibble-ffi.
 # SDK and tool pins mirror .devcontainer/Dockerfile ARGs, rust-toolchain.toml and
 # android/gradle/libs.versions.toml.
 name: android
 
 on:
+  push:
+    branches: [master]
+    paths: &paths ["android/**", "crates/nibble-ffi/**", ".github/workflows/android.yml"]
   pull_request:
-    paths: ["android/**", "crates/nibble-ffi/**", ".github/workflows/android.yml"]
+    paths: *paths
   workflow_dispatch:
 
 permissions:

@@ -75,9 +75,10 @@ jobs:
           - { kind: tumbleweed, image: opensuse/tumbleweed }
     container: ${{ matrix.image }}
     steps:
-      # Before the checkout, so that it makes a Git repository.
+      # Before the checkout, so that it makes a Git repository. With gawk: openSUSE would take
+      # busybox-gawk for git alone, and rpm-build conflicts with that.
       - run: |
-          if command -v dnf > /dev/null; then dnf install -y git; else zypper --non-interactive install git; fi
+          if command -v dnf > /dev/null; then dnf install -y git; else zypper --non-interactive install git gawk; fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: packaging/release/rpm.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

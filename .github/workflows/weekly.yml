@@ -1,0 +1,95 @@
+# What takes too long for every push. Runs once a week if there is a commit that it has not checked
+# yet, or by hand (always). The advisories are looked up every week, as new ones appear without a
+# change here. Every job runs a script that also runs locally (CONTRIBUTING.md, "Tests that need
+# more"). Left out, because they need the dev container: GNOME's portal and the Android emulator.
+name: weekly
+
+on:
+  schedule:
+    - cron: "41 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_DENY_VERSION: "0.22.3"
+  CARGO_FUZZ_VERSION: "0.13.2"
+
+jobs:
+  advisories:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deny@${{ env.CARGO_DENY_VERSION }}
+      - run: cargo deny --locked check
+      - run: cargo deny --locked --manifest-path fuzz/Cargo.toml --config deny.toml check
+
+  changed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    outputs:
+      run: ${{ steps.runs.outputs.run }}
+    steps:
+      # A run that ended, well or badly, has checked its commit; a cancelled one has not.
+      - id: runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          finished=0
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            finished=$(gh api \
+              "repos/$GITHUB_REPOSITORY/actions/workflows/weekly.yml/runs?head_sha=$GITHUB_SHA&status=completed" \
+              --jq '[.workflow_runs[] | select(.conclusion == "success" or .conclusion == "failure")] | length')
+          fi
+          echo "Finished runs for this commit: $finished"
+          if [ "$finished" = 0 ]; then echo "run=true"; else echo "run=false"; fi >> "$GITHUB_OUTPUT"
+
+  fuzz:
+    needs: changed
+    if: needs.changed.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install nightly --profile minimal
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-fuzz@${{ env.CARGO_FUZZ_VERSION }}
+      - run: fuzz/run-all.sh 120
+
+  # The clipboard on sway, KWin and niri, with the versions of each distribution.
+  compositors:
+    name: compositors (${{ matrix.distro }})
+    needs: changed
+    if: needs.changed.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        distro: [debian, arch]
+    steps:
+      - uses: actions/checkout@v7
+      - run: crates/nibble-clipboard/ci/run-local.sh ${{ matrix.distro }}
+
+  # Finding each other, pairing and syncing between containers.
+  network:
+    needs: changed
+    if: needs.changed.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install
+      - run: crates/nibble-testkit/docker/run-netns.sh
+      - run: crates/nibble-discovery/docker/avahi-fallback.sh

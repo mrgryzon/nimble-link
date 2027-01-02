@@ -1,19 +1,22 @@
-# The one check that runs for Rust changes: a single job, because GitHub bills every job rounded
-# up to a full minute. It repeats the local checks (CONTRIBUTING.md, "Checks") on a clean machine.
-# Everything heavier (compositors, fuzzing, emulator, dev container image) runs locally:
+# The quick checks for Rust changes, in a single job. It repeats the local checks (CONTRIBUTING.md,
+# "Checks") on a clean machine. What takes longer runs in weekly.yml or only locally:
 # CONTRIBUTING.md, "Tests that need more".
 # Runs in Debian 13: Ubuntu's GTK/libadwaita are older than the GTK 4.18 / libadwaita 1.7 floor.
 # Tool pins mirror .devcontainer/Dockerfile ARGs and rust-toolchain.toml.
 name: ci
 
 on:
-  pull_request:
-    paths-ignore:
+  push:
+    branches: [master]
+    paths-ignore: &ignored
       - "**.md"
       - "docs/**"
       - "android/**"
       - ".devcontainer/**"
       - ".github/workflows/android.yml"
+      - ".github/workflows/weekly.yml"
+  pull_request:
+    paths-ignore: *ignored
   workflow_dispatch:
 
 permissions:

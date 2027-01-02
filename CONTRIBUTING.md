@@ -40,7 +40,7 @@ Turn on the commit hook once: `git config core.hooksPath .githooks`.
 
 ## Checks
 
-These run on every pull request; run them before you open one:
+These run on every pull request and push to `master`; run them before you open one:
 
 ```sh
 cargo fmt --all -- --check
@@ -74,7 +74,8 @@ and do not touch your session.
 | Parsers and protocol state | `fuzz/run-all.sh` ([fuzz/README.md](fuzz/README.md)) |
 | D-Bus API | `NIBBLE_WRITE_DBUS_XML=1 cargo test -p nibble-daemon --test dbus single_instance` writes the XML again |
 
-GitHub runs only the short checks above, because its free minutes are limited.
+GitHub runs the short checks above on every change, and the clipboard, fuzzing and network tests once a
+week (`.github/workflows/weekly.yml`).
 
 ## Android devices
 

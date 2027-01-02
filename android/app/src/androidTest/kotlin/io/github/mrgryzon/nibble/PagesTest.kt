@@ -332,8 +332,25 @@ class PagesTest {
     @Test
     fun theAutomaticPageWarnsAboutPasswordsAndTakesThePermissionBack() = runBlocking {
         open()
+        menu(R.string.advanced)
         tap(text(R.string.auto))
         assertShown(text(R.string.auto_passwords))
         assertShown("adb shell pm revoke ${context.packageName} android.permission.READ_LOGS")
+        back()
+        assertShown(text(R.string.advanced))
+    }
+
+    @Test
+    fun automaticSendingIsOnTheMainPageOnlyWhileItIsOn() = runBlocking {
+        open()
+        // The row below it: both would be on the screen.
+        assertShown(text(R.string.clip_previews))
+        assertFalse("shown while off", shown(text(R.string.auto)))
+        try {
+            onMain { AutoMode.setEnabled(context, true) }
+            assertShown(text(R.string.auto))
+        } finally {
+            onMain { AutoMode.setEnabled(context, false) }
+        }
     }
 }

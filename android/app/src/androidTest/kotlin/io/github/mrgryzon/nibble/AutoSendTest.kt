@@ -156,6 +156,7 @@ class AutoSendTest {
     @Test
     fun theTestThenACopyInAnotherAppArrives() = runBlocking {
         openApp()
+        menu(R.string.advanced)
         tap(text(R.string.auto))
         assertFalse(enabled(text(R.string.auto_send)))
         tap(text(R.string.auto_test))
