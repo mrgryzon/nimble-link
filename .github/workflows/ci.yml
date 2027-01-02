@@ -74,5 +74,10 @@ jobs:
           done
 
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
-      - run: cargo nextest run --workspace --locked
-      - run: cargo test --workspace --doc --locked
+      # As another user than root, who may write everywhere: some tests check permissions.
+      - name: A user for the tests
+        run: |
+          useradd --create-home tester
+          chown -R tester: "$GITHUB_WORKSPACE" "$HOME"
+      - run: runuser -u tester -- cargo nextest run --workspace --locked --no-fail-fast
+      - run: runuser -u tester -- cargo test --workspace --doc --locked
